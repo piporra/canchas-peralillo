@@ -78,6 +78,15 @@ async function loadOccupied(){if(!sb)return;const end=new Date(today);end.setDat
   if(error&&st.uid)({data,error}=await sb.rpc("agenda",args));if(error)return;
   st.occupied=new Set((data||[]).map(r=>`${r.fecha}|${r.cancha}|${r.hora}`));
   st.who=new Map((data||[]).filter(r=>"nombre" in r).map(r=>[`${r.fecha}|${r.cancha}|${r.hora}`,{nombre:r.nombre,mio:r.es_mio,rival:r.rival,esc:r.escalerilla}]))}
+// Aviso de cuota: desde el día 25 recuerda la del mes siguiente; si no, la del mes en curso.
+function cuotaObjetivo(){const t=new Date(today);if(t.getDate()>=25)t.setMonth(t.getMonth()+1,1);else t.setDate(1);return key(t)}
+async function loadCuotaAviso(){st.cuotaAviso=null;if(!sb||!st.uid)return;const mes=cuotaObjetivo();
+  const {data,error}=await sb.rpc("mi_cuota",{p_mes:mes});if(!error&&data===false)st.cuotaAviso=mes;renderCuotaBanner()}
+function renderCuotaBanner(){const b=$("cuotaBanner");if(!b)return;const m=st.cuotaAviso;let off=false;
+  try{off=m&&localStorage.getItem("cuotaOff")===m+"|"+key(today)}catch(_){}
+  if(!m||off||!st.uid){b.hidden=true;return}
+  const mes=MONTHS[parse(m).getMonth()].toLowerCase(),nom=(st.profile?.nombre||"").split(" ")[0];
+  b.hidden=false;b.innerHTML=`<div class="cb-ico">$</div><div class="cb-txt"><b>Cuota de ${mes}</b>${nom?esc(nom)+", r":"R"}ecuerda ponerte al día con la cuota de <b>${mes}</b> ($5.000). Si ya pagaste, avísale a un administrador para que la marque.</div><button class="cb-x" id="cuotaOff" aria-label="Ocultar por hoy">×</button>`}
 async function loadMine(){st.mine=[];st.asRival=[];if(!sb||!st.uid)return;
   const [{data},rv]=await Promise.all([sb.from("reservas").select("*").eq("user_id",st.uid).gte("fecha",addDays(key(today),-45)).order("fecha").order("hora"),sb.rpc("reservas_como_rival")]);
   st.mine=data||[];st.asRival=(rv.data||[]).map(r=>({...r,comoRival:true}))}
@@ -92,7 +101,7 @@ function mesActual(){return key(today).slice(0,8)+"01"}
 function mesNombre(m){const d=parse(m);return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`}
 async function loadCuotas(){if(!st.isAdmin)return;st.cuotaMes=st.cuotaMes||mesActual();
   const {data,error}=await sb.rpc("cuotas_mes",{p_mes:st.cuotaMes});st.cuotas=error?[]:(data||[])}
-async function refresh(){if(st.uid&&sb)await ensureSocios();await Promise.all([loadOccupied(),loadMine(),loadAdmin(),loadLadder()]);renderAll()}
+async function refresh(){if(st.uid&&sb)await ensureSocios();await Promise.all([loadOccupied(),loadMine(),loadAdmin(),loadLadder(),loadCuotaAviso()]);renderAll()}
 
 async function onSession(session){
   st.uid=session?.user?.id||null;st.email=session?.user?.email||"";st.profile=null;st.isAdmin=false;
@@ -466,7 +475,7 @@ function renderAdmin(){
   }
 }
 function renderAll(){
-  if(st.view==="book"){renderCourts();renderDates();renderSlots()}
+  if(st.view==="book"){renderCourts();renderDates();renderSlots();renderCuotaBanner()}
   if(st.view==="confirm")renderSummary();
   if(st.view==="list")renderList();
   if(st.view==="ladder")renderLadder();
@@ -633,6 +642,7 @@ $("goLogin").onclick=()=>openLogin("profile");
 $("fotoInput").onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)subirFoto(f,e.target.dataset.socio||st.uid)};
 $("pFotoBtn").onclick=()=>pickFoto(st.uid);
 document.addEventListener("click",async e=>{
+  if(e.target.closest("#cuotaOff")){try{localStorage.setItem("cuotaOff",st.cuotaAviso+"|"+key(today))}catch(_){}$("cuotaBanner").hidden=true;return}
   const cp=e.target.closest("[data-copa]");if(cp){st.copa=+cp.dataset.copa;renderCuadro();return}
   const lg=e.target.closest("#cuadroBody [data-login]");if(lg){openLogin("cuadro");return}
   const pr=e.target.closest("tr[data-player]");if(pr){st.playerId=pr.dataset.player;go("player");return}
