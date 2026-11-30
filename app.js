@@ -33,6 +33,8 @@ function jFin(){const j=toPairs(st.club.jornadaFinde);return j.length?j:DEF_FIND
 function blocksFor(k){return especial(k)?jFin():jSem()}
 function endOf(k,h){const b=blocksFor(k).find(x=>x[0]===h);return b?b[1]:h+2}
 const DIAS=()=>st.club.diasAnticipacion??7;
+const ABRE_AMI=()=>st.club.abreAmistosoDia??0;   // amistosos de fin de semana (5 = viernes; 0 = sin regla)
+function aperturaAmistoso(k){const g=parse(k).getDay(),iso=g===0?7:g,d=ABRE_AMI();if(iso<6||d<1||d>7)return null;return addDays(k,-(iso-d))}
 const ABRE_DIA=()=>st.club.abreFindeDia??4;      // 1=lunes … 5=viernes
 const ABRE_FER=()=>st.club.abreFeriadoDias??2;
 const LIM_DIA=()=>st.club.limiteDiario??1;
@@ -129,7 +131,7 @@ function renderDates(){
   const hol=holidayName(st.date);
   if(bookable(st.date))$("dayInfo").innerHTML=`<b>${esc(hol?"Feriado: "+hol:especial(st.date)?"Fin de semana":"Día hábil")}</b> · ${nice(st.date)} · sin costo para socios`;
   else{const no=nextOpen();$("dayInfo").innerHTML=no?`<b>Las reservas para el ${nice(no.k)} se abren el ${nice(no.ap)}.</b>`:"<b>No hay días disponibles por ahora.</b>"}
-  $("winInfo").textContent=`Los fines de semana se reservan desde el ${DIA_NOMBRE[ABRE_DIA()]} y los feriados desde ${ABRE_FER()} ${ABRE_FER()===1?"día":"días"} antes.${LIM_DIA()?` Cada jugador puede jugar ${LIM_DIA()===1?"un partido":LIM_DIA()+" partidos"} por día, sin importar quién reserve.`:""}`;
+  $("winInfo").textContent=`Los fines de semana se reservan desde el ${DIA_NOMBRE[ABRE_DIA()]}${ABRE_AMI()?` (los amistosos, desde el ${DIA_NOMBRE[ABRE_AMI()%7]})`:""} y los feriados desde ${ABRE_FER()} ${ABRE_FER()===1?"día":"días"} antes.${LIM_DIA()?` Cada jugador puede jugar ${LIM_DIA()===1?"un partido":LIM_DIA()+" partidos"} por día, sin importar quién reserve.`:""}`;
 }
 function renderSlots(){
   if(!bookable(st.date)){$("slots").innerHTML="";return}
@@ -451,7 +453,7 @@ function renderAdmin(){
       <div style="margin-top:8px">${fer.length?fer.map(f=>`<div class="hol"><span><b>${nice(f.fecha)}</b> ${parse(f.fecha).getFullYear()} · ${esc(f.nombre)}</span><button data-delfer="${f.fecha}">Quitar</button></div>`).join(""):'<p class="note">No hay feriados cargados.</p>'}</div></div>
       <div class="card"><form class="inline-form" id="ferForm"><input id="ferDate" type="date" aria-label="Fecha"><input id="ferName" placeholder="Nombre del feriado" aria-label="Nombre"><button>Agregar</button></form><p class="err" id="ferErr" hidden></p></div>`;
   }else{
-    if(!st.draft)st.draft={soloFinde:SOLO()?1:0,abreFindeDia:ABRE_DIA(),abreFeriadoDias:ABRE_FER(),limiteDiario:LIM_DIA(),diasAnticipacion:DIAS(),
+    if(!st.draft)st.draft={soloFinde:SOLO()?1:0,abreFindeDia:ABRE_DIA(),abreAmistosoDia:ABRE_AMI(),abreFeriadoDias:ABRE_FER(),limiteDiario:LIM_DIA(),diasAnticipacion:DIAS(),
       jornadaSemana:jSem().map(x=>[...x]),jornadaFinde:jFin().map(x=>[...x])};
     const d=st.draft;
     const hsel=(id,v,min,max)=>`<select data-k="${id}">${Array.from({length:max-min+1},(_,i)=>min+i).map(h=>`<option value="${h}" ${h===v?"selected":""}>${hh(h)}</option>`).join("")}</select>`;
@@ -463,6 +465,7 @@ function renderAdmin(){
       <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
       <label for="dSolo">Días que se reservan por la app<select id="dSolo" data-f="soloFinde" class="selfull"><option value="1" ${d.soloFinde?"selected":""}>Solo sábados, domingos y feriados</option><option value="0" ${d.soloFinde?"":"selected"}>Todos los días</option></select></label>
       <label for="dAbre">El fin de semana se puede reservar desde el<select id="dAbre" data-f="abreFindeDia" class="selfull">${opt([1,2,3,4,5],d.abreFindeDia,n=>DIA_NOMBRE[n])}</select></label>
+      <label for="dAmi">Amistosos del fin de semana desde el<select id="dAmi" data-f="abreAmistosoDia" class="selfull">${opt([0,1,2,3,4,5],d.abreAmistosoDia,n=>n===0?"Igual que la escalerilla":DIA_NOMBRE[n])}</select></label>
       <label for="dFer">Los feriados se pueden reservar desde<select id="dFer" data-f="abreFeriadoDias" class="selfull">${opt([1,2,3,4,5,6,7],d.abreFeriadoDias,n=>n+(n===1?" día antes":" días antes"))}</select></label>
       <label for="dLimD">Partidos por jugador al día<select id="dLimD" data-f="limiteDiario" class="selfull">${opt([1,2,3,0],d.limiteDiario,n=>n===0?"Sin límite":String(n))}</select></label>
       ${d.soloFinde?"":`<label for="dAnt">Días hábiles: anticipación máxima<select id="dAnt" data-f="diasAnticipacion" class="selfull">${opt([2,3,5,7,10,14],d.diasAnticipacion,n=>n+" días")}</select></label>`}
@@ -583,6 +586,8 @@ $("cta").onclick=async()=>{
   const holder=st.isAdmin&&$("cfHolder")?$("cfHolder").value:"";
   if(!holder&&LIM_DIA()&&myDayCount(st.date)>=LIM_DIA())return showErr("confirmErr",LIM_DIA()===1?"Ya tienes un partido ese día. Cada jugador puede jugar un partido por día.":`Ya tienes ${LIM_DIA()} partidos ese día, que es el máximo por jugador.`);
   const mf=mfRead("cf",true);if(mf.err)return showErr("confirmErr",mf.err);
+  {const ap=mf.e===false&&!(st.isAdmin&&$("cfHolder")&&$("cfHolder").value)?aperturaAmistoso(st.date):null;
+   if(ap&&key(today)<ap)return showErr("confirmErr",`Los partidos amistosos del ${nice(st.date)} se reservan desde el ${DIA_NOMBRE[ABRE_AMI()%7]} ${nice(ap)}. Antes de eso solo se reservan partidos de escalerilla.`)}
   busy=true;$("cta").disabled=true;
   if(holder&&mf.rival===holder){busy=false;$("cta").disabled=false;return showErr("confirmErr","El rival debe ser otro socio.")}
   const {data,error}=holder?await sb.rpc("reservar_para",{p_socio:holder,p_cancha:st.court,p_fecha:st.date,p_hora:st.hour,p_escalerilla:mf.e,p_rival:mf.rival,p_rival_nombre:mf.nombre})
@@ -681,7 +686,7 @@ $("admBody").addEventListener("click",async e=>{
     const err=chk(d.jornadaSemana,"Lunes a viernes")||chk(d.jornadaFinde,"Fin de semana");
     if(err)return showErr("jErr",err);
     const ob=a=>[...a].sort((x,y)=>x[0]-y[0]).map(([ini,fin])=>({ini,fin}));
-    const ok=await saveClub({soloFinde:!!d.soloFinde,abreFindeDia:d.abreFindeDia,abreFeriadoDias:d.abreFeriadoDias,limiteDiario:d.limiteDiario,diasAnticipacion:d.diasAnticipacion,jornadaSemana:ob(d.jornadaSemana),jornadaFinde:ob(d.jornadaFinde)},"Cambios guardados");
+    const ok=await saveClub({soloFinde:!!d.soloFinde,abreFindeDia:d.abreFindeDia,abreAmistosoDia:d.abreAmistosoDia,abreFeriadoDias:d.abreFeriadoDias,limiteDiario:d.limiteDiario,diasAnticipacion:d.diasAnticipacion,jornadaSemana:ob(d.jornadaSemana),jornadaFinde:ob(d.jornadaFinde)},"Cambios guardados");
     if(ok){st.draft=null;renderAdmin()}
   }
 });
