@@ -62,7 +62,7 @@ function setsOficial(sets,gj){const out=[];let nw=0;
   while(nw<2){out.push(gj?[6,0]:[0,6]);nw++}return out}
 function setsTxt(sets,flip,ret,gj){if(ret)sets=setsOficial(sets,gj);const t=(sets||[]).map(([a,b])=>flip?`${b}-${a}`:`${a}-${b}`).join(" · ");return ret?t+" (ret.)":t}
 const placed=()=>st.ladder.filter(x=>x.clasificado!==false);
-function myDayCount(k){return st.mine.filter(r=>r.estado==="confirmada"&&r.fecha===k).length}
+function myDayCount(k){return [...st.mine,...(st.asRival||[])].filter(r=>r.estado==="confirmada"&&r.fecha===k).length}
 function fmtJ(a){return a.map(([x,y])=>`${x}–${y}`).join(", ")+" h"}
 
 /* ---------- conexión ---------- */
@@ -129,7 +129,7 @@ function renderDates(){
   const hol=holidayName(st.date);
   if(bookable(st.date))$("dayInfo").innerHTML=`<b>${esc(hol?"Feriado: "+hol:especial(st.date)?"Fin de semana":"Día hábil")}</b> · ${nice(st.date)} · sin costo para socios`;
   else{const no=nextOpen();$("dayInfo").innerHTML=no?`<b>Las reservas para el ${nice(no.k)} se abren el ${nice(no.ap)}.</b>`:"<b>No hay días disponibles por ahora.</b>"}
-  $("winInfo").textContent=`Los fines de semana se reservan desde el ${DIA_NOMBRE[ABRE_DIA()]} y los feriados desde ${ABRE_FER()} ${ABRE_FER()===1?"día":"días"} antes.${LIM_DIA()?` Cada socio puede reservar ${LIM_DIA()===1?"una cancha":LIM_DIA()+" canchas"} por día.`:""}`;
+  $("winInfo").textContent=`Los fines de semana se reservan desde el ${DIA_NOMBRE[ABRE_DIA()]} y los feriados desde ${ABRE_FER()} ${ABRE_FER()===1?"día":"días"} antes.${LIM_DIA()?` Cada jugador puede jugar ${LIM_DIA()===1?"un partido":LIM_DIA()+" partidos"} por día, sin importar quién reserve.`:""}`;
 }
 function renderSlots(){
   if(!bookable(st.date)){$("slots").innerHTML="";return}
@@ -377,7 +377,7 @@ function renderProfile(){
   if(logged){const ok=st.alDia.has(st.uid);$("pCuota").innerHTML=`${ok?`<span class="cuota ok">Al día</span> <span style="color:var(--muted);font-weight:600">${MONTHS[today.getMonth()]} · $5.000 mensual</span>`:`<span style="color:var(--muted);font-weight:600">Sin registrar este mes · puedes reservar igual</span>`}`;
     $("pAvatar").innerHTML=avatar(st.uid,st.profile?.nombre,72);$("pName").textContent=st.profile?.nombre||"—";$("pPhone").textContent=st.profile?.telefono||"—";$("pEmail").textContent=st.email}
   $("pHours").innerHTML=SOLO()?`Sábados, domingos y feriados: ${fmtJ(jFin())}`:`Lunes a viernes: ${fmtJ(jSem())}<br>Sábados, domingos y feriados: ${fmtJ(jFin())}`;
-  $("pRules").textContent=`Fines de semana: se reservan desde el ${DIA_NOMBRE[ABRE_DIA()]} · Feriados: desde ${ABRE_FER()} ${ABRE_FER()===1?"día":"días"} antes${LIM_DIA()?` · Máximo ${LIM_DIA()===1?"una cancha":LIM_DIA()+" canchas"} por socio al día`:""} · Sin costo para socios.`;
+  $("pRules").textContent=`Fines de semana: se reservan desde el ${DIA_NOMBRE[ABRE_DIA()]} · Feriados: desde ${ABRE_FER()} ${ABRE_FER()===1?"día":"días"} antes${LIM_DIA()?` · Máximo ${LIM_DIA()===1?"un partido":LIM_DIA()+" partidos"} por jugador al día`:""} · Sin costo para socios.`;
 }
 function admCard(r,mode){
   const p=r.perfiles||{};
@@ -464,7 +464,7 @@ function renderAdmin(){
       <label for="dSolo">Días que se reservan por la app<select id="dSolo" data-f="soloFinde" class="selfull"><option value="1" ${d.soloFinde?"selected":""}>Solo sábados, domingos y feriados</option><option value="0" ${d.soloFinde?"":"selected"}>Todos los días</option></select></label>
       <label for="dAbre">El fin de semana se puede reservar desde el<select id="dAbre" data-f="abreFindeDia" class="selfull">${opt([1,2,3,4,5],d.abreFindeDia,n=>DIA_NOMBRE[n])}</select></label>
       <label for="dFer">Los feriados se pueden reservar desde<select id="dFer" data-f="abreFeriadoDias" class="selfull">${opt([1,2,3,4,5,6,7],d.abreFeriadoDias,n=>n+(n===1?" día antes":" días antes"))}</select></label>
-      <label for="dLimD">Canchas por socio al día<select id="dLimD" data-f="limiteDiario" class="selfull">${opt([1,2,3,0],d.limiteDiario,n=>n===0?"Sin límite":String(n))}</select></label>
+      <label for="dLimD">Partidos por jugador al día<select id="dLimD" data-f="limiteDiario" class="selfull">${opt([1,2,3,0],d.limiteDiario,n=>n===0?"Sin límite":String(n))}</select></label>
       ${d.soloFinde?"":`<label for="dAnt">Días hábiles: anticipación máxima<select id="dAnt" data-f="diasAnticipacion" class="selfull">${opt([2,3,5,7,10,14],d.diasAnticipacion,n=>n+" días")}</select></label>`}
       <p class="note">Las reservas anuladas o liberadas no cuentan para el límite.</p></div></div>
       ${jEditor("jornadaSemana","Jornada lunes a viernes",d.jornadaSemana)}
@@ -581,7 +581,7 @@ $("cta").onclick=async()=>{
   if(st.view!=="confirm"||busy)return;
   if(isTaken(st.date,st.court,st.hour))return showErr("confirmErr","Ese horario se acaba de ocupar. Vuelve y elige otro.");
   const holder=st.isAdmin&&$("cfHolder")?$("cfHolder").value:"";
-  if(!holder&&LIM_DIA()&&myDayCount(st.date)>=LIM_DIA())return showErr("confirmErr",LIM_DIA()===1?"Ya tienes una cancha reservada ese día. Cada socio puede reservar una cancha por día.":`Ya tienes ${LIM_DIA()} canchas reservadas ese día, que es el máximo por socio.`);
+  if(!holder&&LIM_DIA()&&myDayCount(st.date)>=LIM_DIA())return showErr("confirmErr",LIM_DIA()===1?"Ya tienes un partido ese día. Cada jugador puede jugar un partido por día.":`Ya tienes ${LIM_DIA()} partidos ese día, que es el máximo por jugador.`);
   const mf=mfRead("cf",true);if(mf.err)return showErr("confirmErr",mf.err);
   busy=true;$("cta").disabled=true;
   if(holder&&mf.rival===holder){busy=false;$("cta").disabled=false;return showErr("confirmErr","El rival debe ser otro socio.")}
