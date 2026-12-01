@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marcador · Club de Tenis Peralillo</title>
+<meta name="theme-color" content="#0b4a2c">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f2f5f0;--card:#fff;--tx:#17231b;--mut:#64716a;--bd:#dfe6e0;--gr:#0b4a2c;--grs:#e3ede6;--or:#ff5000;--ors:#fff0e6;--wa:#b3261e;
+  --disp:"Saira Condensed","Arial Narrow",sans-serif;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1612;--card:#18221c;--tx:#eef3ef;--mut:#9aa79f;--bd:#2a362f;--gr:#3fae6f;--grs:#1c3326;--or:#ff6a26;--ors:#33200f;--wa:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 "Nunito Sans",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.top img{width:40px;height:40px;border-radius:50%}
+.top b{font-family:var(--disp);font-weight:800;font-size:20px;text-transform:uppercase;color:var(--gr);line-height:1;display:block}
+.top small{color:var(--mut);font-size:12px}
+.test{background:var(--ors);color:#9a3a00;border:1px dashed var(--or);border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:700;margin-bottom:12px}
+h1{font-family:var(--disp);font-weight:800;font-size:24px;text-transform:uppercase;color:var(--gr);margin:4px 0 10px;line-height:1.05}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+.sb{width:100%;border-collapse:collapse}
+.sb td{padding:8px 6px;border-bottom:1px solid var(--bd);font-variant-numeric:tabular-nums}
+.sb tr:last-child td{border:0}
+.nm{font-weight:800;font-size:17px;width:100%}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--or);margin-right:6px;vertical-align:middle}
+.sc{text-align:center;font-size:20px;min-width:30px;font-family:var(--disp);font-weight:700}
+.gm{background:var(--grs);border-radius:8px}
+.pt{font-family:var(--disp);font-size:34px;font-weight:800;min-width:60px;text-align:center;color:var(--gr)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0;color:var(--mut);font-size:13px}
+.tag{background:var(--grs);color:var(--tx);border-radius:99px;padding:2px 10px;font-weight:700}.tag.w{background:var(--wa);color:#fff}.tag.o{background:var(--or);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:11px 8px;cursor:pointer;min-height:46px;font-weight:700}
+button:active{transform:scale(.97)}button:disabled{opacity:.35;cursor:default}
+.b1{background:var(--gr);color:#fff;border:0;font-weight:800}.b2{background:var(--or);color:#fff;border:0;font-weight:800}.bw{color:var(--wa)}
+.pl .grid button{font-size:13.5px;padding:8px 4px;line-height:1.15}
+.pl h3{margin:0 0 8px;font-size:15px;min-height:20px}.pl .grid{gap:6px}.pl .full{grid-column:1/-1;min-height:64px;font-size:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row button{flex:1}
+.wrap{overflow-x:auto}table.t{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--bd);white-space:nowrap}
+table.t td:first-child,table.t th:first-child{text-align:left;white-space:normal;min-width:120px}table.t th{color:var(--mut);font-weight:700;font-size:12px}
+label{display:block;margin:10px 0 4px;font-size:13px;color:var(--mut);font-weight:700}
+input,select{width:100%;font:inherit;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.win{background:var(--grs);border-radius:12px;padding:12px;text-align:center;margin-bottom:10px;font-weight:800;font-size:17px}
+.note{color:var(--mut);font-size:12.5px;margin-top:8px}
+.err{color:var(--wa);font-size:13px;font-weight:700;margin-top:8px}
+.match{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;margin-top:8px}
+.match .h{font-family:var(--disp);font-weight:800;font-size:20px;color:var(--gr);min-width:52px}
+.match small{display:block;color:var(--mut);font-weight:600}
+.match[aria-pressed="true"]{border:2px solid var(--gr);background:var(--grs)}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:40px;padding:8px 6px;font-size:13.5px}
+.seg button[aria-pressed="true"]{background:var(--gr);color:#fff;border-color:var(--gr)}
+.save{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-top:10px}
+.save b{display:block;margin-bottom:4px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+// ======================================================================
+// Marcador de tenis del Club de Tenis Peralillo — VERSIÓN DE PRUEBA.
+// Toma los socios y las reservas del día desde la app del club.
+// MODO_PRUEBA = true: no guarda nada en la escalerilla (solo muestra lo que guardaría).
+// ======================================================================
+const MODO_PRUEBA=false;
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mk=()=>({pts:0,aces:0,df:0,f1:0,win:0,ue:0,bpo:0,bpc:0,adv:0,gm:0,fsA:0,fsI:0,sp:0,spw:0});
+const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const MAP=[0,15,30,40];
+const hh=h=>String(h).padStart(2,'0')+':00';
+const hoyKey=()=>{const d=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Santiago'}));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const KEY='ctp-marcador-v1';
+
+let S=null,hist=[],tmr=null,armed='',msg='',sb=null,U={uid:null,admin:false,socios:[],hoy:[],pick:null,err:'',loading:true},wake=null;
+
+// ---------------- conexión con la app del club ----------------
+try{const c=window.CTP_CONFIG;if(c&&c.url&&window.supabase)sb=window.supabase.createClient(c.url,c.anonKey)}catch(e){}
+async function loadClub(){
+  U.loading=true;U.err='';
+  if(!sb){U.loading=false;U.err='No se pudo conectar con la app del club.';return render()}
+  const {data:{session}}=await sb.auth.getSession();U.uid=session?.user?.id||null;
+  if(!U.uid){U.loading=false;return render()}
+  const [ad,so]=await Promise.all([sb.rpc('es_admin'),sb.rpc('socios')]);
+  U.admin=!!ad.data;U.socios=so.data||[];
+  const hoy=hoyKey();let rs=[];
+  if(U.admin){const {data}=await sb.from('reservas').select('*, perfiles(nombre)').eq('fecha',hoy).eq('estado','confirmada').order('hora');rs=data||[]}
+  else{const [m,r]=await Promise.all([sb.from('reservas').select('*').eq('user_id',U.uid).eq('fecha',hoy).eq('estado','confirmada'),sb.rpc('reservas_como_rival')]);
+    rs=[...(m.data||[]),...(r.data||[]).filter(x=>x.fecha===hoy&&x.estado==='confirmada')]}
+  const nom=id=>(U.socios.find(s=>s.id===id)||{}).nombre||'';
+  U.hoy=rs.map(r=>({id:r.id,hora:r.hora,cancha:r.cancha,esc:r.escalerilla,a:r.user_id,an:(r.perfiles&&r.perfiles.nombre)||r.reservo||nom(r.user_id),b:r.rival_id,bn:r.rival_id?nom(r.rival_id):(r.rival_nombre||'')})).sort((x,y)=>x.hora-y.hora||x.cancha-y.cancha);
+  U.loading=false;render();
+}
+async function login(){
+  const e=$('#le').value.trim(),p=$('#lp').value;U.err='';
+  const {error}=await sb.auth.signInWithPassword({email:e,password:p});
+  if(error){U.err=error.message==='Invalid login credentials'?'Correo o contraseña incorrectos.':error.message;return render()}
+  loadClub();
+}
+
+// ---------------- guardar / recuperar el partido en curso ----------------
+function persist(){try{if(S)localStorage.setItem(KEY,JSON.stringify({S,hist:hist.slice(-300)}));else localStorage.removeItem(KEY)}catch(e){}}
+function restore(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.S){S=j.S;hist=j.hist||[];return true}}catch(e){}return false}
+async function keepAwake(){try{if('wakeLock' in navigator&&S&&!S.done&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake()});
+
+// ---------------- reglas del marcador ----------------
+function start(){
+  const m=U.pick?U.hoy.find(x=>x.id===U.pick):null;
+  let n0,n1,ids=[null,null];
+  if(m){n0=m.an;n1=m.bn||'Rival';ids=[m.a,m.b||null]}
+  else{const a=$('#s0').value,b=$('#s1').value;
+    n0=a&&a!=='__x'?(U.socios.find(s=>s.id===a)||{}).nombre:($('#x0').value.trim()||'Jugador 1');
+    n1=b&&b!=='__x'?(U.socios.find(s=>s.id===b)||{}).nombre:($('#x1').value.trim()||'Jugador 2');
+    ids=[a&&a!=='__x'?a:null,b&&b!=='__x'?b:null];
+    if(ids[0]&&ids[0]===ids[1]){U.err='Elige dos jugadores distintos.';return render()}}
+  const fmtSel=$('#bo').value;
+  const cn=$('#cn');
+  S={n:[n0,n1],ids,cancha:m?m.cancha:(cn?+cn.value:1),fecha:hoyKey(),hora:m?m.hora:new Date(new Date().toLocaleString('en-US',{timeZone:'America/Santiago'})).getHours(),saved:false,reserva:m?m.id:null,esc:m?m.esc:null,best:fmtSel==='1'?1:3,stb:fmtSel==='3stb',noAd:$('#noad').getAttribute('aria-pressed')==='true',
+    srv:+$('#fs').value,sets:[],g:[0,0],p:[0,0],tb:false,super:false,tbF:0,sw:[0,0],st:[mk(),mk()],log:[],deu:0,
+    t0:Date.now(),gs:Date.now(),fs:true,gf:0,gd:0,ga:0,done:false,tEnd:0,win:-1,retiro:-1};
+  hist=[];U.err='';tick();persist();keepAwake();render();
+}
+function tick(){clearInterval(tmr);tmr=setInterval(()=>{const c=$('#clk');if(c&&S&&!S.done)c.textContent=fmt((Date.now()-S.t0)/1000)},1000)}
+function point(w,kind){
+  if(S.done)return;hist.push(JSON.stringify(S));
+  const l=1-w,s=S.srv,r=1-s,st=S.st;
+  if(!S.tb&&S.p[r]>=3&&S.p[r]>S.p[s]-(S.noAd&&S.p[r]===3&&S.p[s]===3?1:0)){st[r].bpo++;if(w===r)st[r].bpc++}
+  if(kind==='ace')st[s].aces++;if(kind==='win')st[w].win++;if(kind==='ue')st[l].ue++;
+  if(kind==='df'){st[s].df++;S.gd++}else if(S.fs){st[s].fsA++;st[s].fsI++}
+  st[s].sp++;if(w===s)st[s].spw++;
+  st[w].pts++;S.p[w]++;S.fs=true;
+  const a=S.p[w],b=S.p[l];
+  if(!S.tb){
+    if(!S.noAd&&a>=4&&b>=3&&a-b===1){st[w].adv++;S.ga++}          // ventaja real (desde iguales)
+    if(S.p[0]===S.p[1]&&S.p[0]>=3)S.deu++;
+  }
+  const meta=S.tb?(S.super?10:7):4;
+  if(a>=meta&&(a-b>=2||(S.noAd&&!S.tb)))endGame(w);
+  else if(S.tb)S.srv=(S.tbF+Math.floor((S.p[0]+S.p[1]+1)/2))%2;
+  persist();render();
+}
+function fault(){
+  if(S.done)return;
+  if(S.fs){hist.push(JSON.stringify(S));S.st[S.srv].f1++;S.st[S.srv].fsA++;S.gf++;S.fs=false;persist();render()}
+  else point(1-S.srv,'df');
+}
+function endGame(w){
+  const l=1-w,now=Date.now(),wasTb=S.tb,wasSuper=S.super;
+  S.log.push({set:S.sets.length+1,srv:S.srv,w,sc:S.p[0]+'-'+S.p[1],dur:(now-S.gs)/1000,tb:wasTb,stb:wasSuper,f:S.gf,d:S.gd,a:S.ga,br:!wasTb&&w!==S.srv});
+  S.st[w].gm++;S.gs=now;S.gf=S.gd=S.ga=0;S.fs=true;
+  if(wasSuper){                                    // super tie-break: vale como set (se anota 10-8, etc.)
+    S.sets.push([S.p[0],S.p[1]]);S.sw[w]++;S.p=[0,0];S.tb=S.super=false;S.srv=1-S.tbF;
+    return finish(w);
+  }
+  S.g[w]++;S.p=[0,0];
+  const g=S.g;
+  if((g[w]>=6&&g[w]-g[l]>=2)||g[w]===7){
+    S.sets.push([g[0],g[1]]);S.sw[w]++;S.g=[0,0];S.tb=false;
+    S.srv=wasTb?1-S.tbF:1-S.srv;
+    const need=Math.ceil(S.best/2);
+    if(S.sw[w]>=need)return finish(w);
+    if(S.stb&&S.sw[0]===need-1&&S.sw[1]===need-1){S.tb=true;S.super=true;S.tbF=S.srv}
+  }else{
+    S.srv=1-S.srv;
+    if(g[0]===6&&g[1]===6){S.tb=true;S.tbF=S.srv}
+  }
+}
+function finish(w,ret){
+  if(ret!=null){S.retiro=ret;w=1-ret}
+  else if(w<0){if(S.sw[0]!==S.sw[1])w=S.sw[0]>S.sw[1]?0:1;else if(S.g[0]!==S.g[1])w=S.g[0]>S.g[1]?0:1}
+  if(S.g[0]||S.g[1]||S.p[0]||S.p[1]){S.sets.push(S.super?[S.p[0],S.p[1]]:[S.g[0],S.g[1]]);S.g=[0,0]}
+  S.done=true;S.win=w;S.tEnd=Date.now();clearInterval(tmr);try{wake&&wake.release()}catch(e){}
+  persist();
+}
+function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());if(!S.done)tick();persist();render()}
+function ptTxt(i){
+  if(S.tb)return S.p[i];
+  const a=S.p[i],b=S.p[1-i];
+  if(a>=3&&b>=3){if(S.noAd)return '40';return a===b?'40':(a>b?'Ad':'40')}
+  return MAP[Math.min(a,3)];
+}
+function pct(a,b){return b?Math.round(a*100/b)+'%':'–'}
+function rows(){
+  const s=S.st;
+  return[
+   ['Juegos ganados',s[0].gm,s[1].gm],['Puntos ganados',s[0].pts,s[1].pts],
+   ['Aces',s[0].aces,s[1].aces],['Faltas (1er saque)',s[0].f1,s[1].f1],['Dobles faltas',s[0].df,s[1].df],
+   ['% primer saque',pct(s[0].fsI,s[0].fsA),pct(s[1].fsI,s[1].fsA)],
+   ['Puntos ganados al saque',s[0].spw+'/'+s[0].sp,s[1].spw+'/'+s[1].sp],
+   ['Winners',s[0].win,s[1].win],['Errores no forzados',s[0].ue,s[1].ue],
+   ['Puntos de quiebre (conv./opor.)',s[0].bpc+'/'+s[0].bpo,s[1].bpc+'/'+s[1].bpo]].concat(S.noAd?[]:[['Ventajas obtenidas',s[0].adv,s[1].adv]]);
+}
+function statsHtml(){
+  return'<div class="wrap"><table class="t"><tr><th></th><th>'+esc(S.n[0])+'</th><th>'+esc(S.n[1])+'</th></tr>'+
+  rows().map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+
+  '<tr><td>'+(S.noAd?'Puntos de oro':'Iguales (deuce)')+' en el partido</td><td colspan="2">'+S.deu+'</td></tr></table></div>';
+}
+function logHtml(){
+  if(!S.log.length)return'<p class="note">Aún no hay juegos terminados.</p>';
+  return'<div class="wrap"><table class="t"><tr><th>Set</th><th>Saque</th><th>Gana</th><th>Pts</th><th>Faltas</th><th>Dobles</th>'+(S.noAd?'':'<th>Vent.</th>')+'<th>Tiempo</th></tr>'+
+  S.log.slice().reverse().map(g=>'<tr><td>'+g.set+(g.stb?' STB':g.tb?' TB':'')+(g.br?' ✱':'')+'</td><td>'+esc(S.n[g.srv])+'</td><td>'+esc(S.n[g.w])+'</td><td>'+g.sc+'</td><td>'+g.f+'</td><td>'+g.d+'</td>'+(S.noAd?'':'<td>'+g.a+'</td>')+'<td>'+fmt(g.dur)+'</td></tr>').join('')+
+  '</table></div><p class="note">✱ = quiebre de saque · TB = tie-break · STB = super tie-break a 10</p>';
+}
+const resTxt=()=>S.sets.map(x=>x[0]+'-'+x[1]).join('  ')+(S.retiro>=0?'  (ret.)':'');
+
+// ---------------- qué se guardaría en la escalerilla ----------------
+function guardarInfo(){
+  if(S.win<0)return{ok:false,txt:'El partido terminó sin ganador: no se puede anotar en la escalerilla.'};
+  if(!S.reserva){
+    if(S.ids[0]&&S.ids[1])return U.admin?{ok:true,txt:'Partido sin reserva: se anotará en la escalerilla como '+resTxt()+'. Gana '+S.n[S.win]+'.'}:{ok:false,txt:'Partido sin reserva: solo un administrador puede anotarlo en la escalerilla.'};
+    return{ok:false,txt:'Para la escalerilla los dos jugadores deben ser socios con cuenta.'};
+  }
+  if(S.esc===false)return{ok:false,txt:'Es un partido amistoso: no cuenta para la escalerilla.'};
+  if(!S.ids[1])return{ok:false,txt:'El rival de esta reserva no tiene cuenta en la app: no cuenta para la escalerilla.'};
+  return{ok:true,txt:(MODO_PRUEBA?'Se anotaría':'Se anotará')+' en la reserva '+S.reserva+' como '+resTxt()+'. Gana '+S.n[S.win]+(S.retiro>=0?' por retiro de '+S.n[S.retiro]:'')+'.'};
+}
+async function guardar(){
+  const g=guardarInfo();
+  if(MODO_PRUEBA){msg='Modo prueba: no se guardó nada. '+g.txt;return render()}
+  if(!g.ok||S.saved||!sb)return;
+  const ret=S.retiro>=0?S.ids[S.retiro]:null;
+  let error=null;
+  if(S.reserva){
+    ({error}=await sb.rpc('registrar_resultado',{p_reserva:S.reserva,p_rival:S.ids[1],p_sets:S.sets,p_retiro:ret}));
+  }else{
+    const c=await sb.rpc('crear_partido',{p_jugador:S.ids[0],p_rival:S.ids[1],p_fecha:S.fecha,p_hora:S.hora,p_cancha:S.cancha});
+    error=c.error;
+    if(!error)({error}=await sb.rpc('resultado_partido',{p_id:c.data,p_sets:S.sets,p_retiro:ret}));
+  }
+  if(error){msg='No se pudo guardar: '+(error.message||'error');return render()}
+  S.saved=true;msg='✅ Resultado guardado en la escalerilla.';persist();render();
+}
+
+// ---------------- pantallas ----------------
+const topHtml=()=>'<div class="top"><img src="logo.png" alt=""><div style="flex:1"><b>Club de Tenis Peralillo</b><small>Marcador del árbitro</small></div><a href="./" style="color:var(--gr);font-weight:800;font-size:13px;text-decoration:none">‹ Volver a la app</a></div>'+
+  (MODO_PRUEBA?'<div class="test">🧪 Versión de prueba: puedes usarla libremente, no guarda resultados en la escalerilla.</div>':'');
+function loginHtml(){
+  return topHtml()+'<h1>Ingresa con tu cuenta del club</h1><div class="card"><label for="le">Correo</label><input id="le" type="email" autocomplete="email">'+
+  '<label for="lp">Contraseña</label><input id="lp" type="password" autocomplete="current-password"><div class="row"><button class="b1" data-a="login">Ingresar</button></div>'+
+  (U.err?'<p class="err">'+esc(U.err)+'</p>':'')+'<p class="note">Es la misma cuenta que usas para reservar canchas. También puedes usar el marcador sin cuenta, escribiendo los nombres.</p>'+
+  '<div class="row"><button data-a="sincuenta">Usar sin cuenta</button></div></div>';
+}
+function setup(){
+  if(U.loading)return app.innerHTML=topHtml()+'<div class="card note">Cargando datos del club…</div>';
+  if(!U.uid&&!U.anon)return app.innerHTML=loginHtml();
+  const so=U.socios.map(s=>'<option value="'+s.id+'">'+esc(s.nombre)+'</option>').join('');
+  const sel=(i)=>'<select id="s'+i+'" data-sel="'+i+'"><option value="">Elige un socio</option>'+so+'<option value="__x">Otro jugador (escribir nombre)…</option></select><input id="x'+i+'" placeholder="Nombre del jugador" maxlength="30" hidden style="margin-top:6px">';
+  const m=U.pick?U.hoy.find(x=>x.id===U.pick):null;
+  let h=topHtml()+'<h1>Nuevo partido</h1>';
+  if(U.uid){
+    h+='<h2>Partidos reservados hoy</h2>'+(U.hoy.length?U.hoy.map(x=>'<button class="match card" data-pick="'+x.id+'" aria-pressed="'+(U.pick===x.id)+'"><span class="h">'+hh(x.hora)+'</span><span><b>'+esc(x.an)+' vs '+esc(x.bn||'por definir')+'</b><small>Cancha '+x.cancha+' · '+(x.esc===true?'Escalerilla':x.esc===false?'Amistoso':'Sin definir')+'</small></span></button>').join('')
+      :'<div class="card note" style="margin:0">No hay reservas para hoy'+(U.admin?'':' en las que juegues tú')+'. Elige los jugadores abajo.</div>');
+  }
+  h+='<h2>'+(U.uid?'O elige los jugadores':'Jugadores')+'</h2><div class="card">';
+  if(m)h+='<p style="margin:0"><b>'+esc(m.an)+' vs '+esc(m.bn||'por definir')+'</b><br><span class="note">Reserva de hoy a las '+hh(m.hora)+' · Cancha '+m.cancha+'</span></p><div class="row"><button data-a="unpick">Elegir otros jugadores</button></div>';
+  else if(U.uid)h+='<label>Jugador 1</label>'+sel(0)+'<label>Jugador 2</label>'+sel(1)+'<label for="cn">Cancha</label><select id="cn"><option value="1">Cancha 1</option><option value="2">Cancha 2</option></select>';
+  else h+='<label>Jugador 1</label><input id="x0" placeholder="Jugador 1" maxlength="30"><label>Jugador 2</label><input id="x1" placeholder="Jugador 2" maxlength="30"><input id="s0" type="hidden"><input id="s1" type="hidden">';
+  h+='<label for="bo">Formato</label><select id="bo"><option value="3">Al mejor de 3 sets</option><option value="3stb">2 sets + super tie-break a 10</option><option value="1">1 set</option></select>'+
+    '<label>Puntuación en iguales</label><div class="seg"><button data-a="ad" aria-pressed="true" id="ad">Con ventaja</button><button data-a="noadb" aria-pressed="false" id="noad">Punto de oro</button></div>'+
+    '<label for="fs">Saca primero</label><select id="fs"><option value="0">'+esc(m?m.an:'Jugador 1')+'</option><option value="1">'+esc(m?(m.bn||'Rival'):'Jugador 2')+'</option></select>'+
+    '<div class="row"><button class="b1" data-a="start">Comenzar partido</button></div>'+(U.err?'<p class="err">'+esc(U.err)+'</p>':'')+'</div>';
+  app.innerHTML=h;
+}
+function plHtml(i){
+  const srv=S.srv===i;
+  return'<div class="card pl"><h3>'+(srv?'<span class="dot"></span>':'')+esc(S.n[i])+'</h3><div class="grid">'+
+  '<button class="b1 full" data-a="pt'+i+'">Punto</button>'+
+  '<button data-a="ace'+i+'"'+(srv?'':' disabled')+'>Ace</button>'+
+  '<button data-a="flt"'+(srv?'':' disabled')+'>'+(S.fs?'Falta':'Doble falta')+'</button>'+
+  '<button data-a="wn'+i+'">Winner</button><button class="bw" data-a="ue'+i+'">Error no forzado</button></div></div>';
+}
+function render(){
+  if(!S)return setup();
+  const r=1-S.srv,bp=!S.tb&&!S.done&&S.p[r]>=3&&(S.p[r]>S.p[S.srv]||(S.noAd&&S.p[r]===3&&S.p[S.srv]===3));
+  const gold=S.noAd&&!S.tb&&!S.done&&S.p[0]===3&&S.p[1]===3;
+  const sets=S.sets,hdr=(i)=>sets.map(x=>'<td class="sc">'+x[i]+'</td>').join('');
+  let h=topHtml()+'<h1>'+esc(S.n[0])+' vs '+esc(S.n[1])+'</h1><div class="card"><table class="sb">';
+  for(let i=0;i<2;i++)h+='<tr><td class="nm">'+(S.srv===i&&!S.done?'<span class="dot"></span>':'')+esc(S.n[i])+(S.win===i?' 🏆':'')+(S.retiro===i?' <small style="color:var(--mut)">(ret.)</small>':'')+'</td>'+hdr(i)+(S.done?'':(S.super?'':'<td class="sc gm">'+S.g[i]+'</td>')+'<td class="pt">'+ptTxt(i)+'</td>')+'</tr>';
+  h+='</table></div><div class="bar"><span>⏱ <b id="clk">'+fmt(((S.done?S.tEnd:Date.now())-S.t0)/1000)+'</b></span>';
+  if(!S.done)h+='<span class="tag">Saca '+esc(S.n[S.srv])+' · '+(S.fs?'1er':'2º')+' saque</span>'+(S.super?'<span class="tag o">Super tie-break a 10</span>':S.tb?'<span class="tag">Tie-break</span>':'')+(gold?'<span class="tag o">Punto de oro</span>':'')+(bp?'<span class="tag w">Punto de quiebre</span>':'');
+  h+='</div>';
+  if(S.done){
+    const gi=guardarInfo();
+    h+='<div class="win">'+(S.win>=0?'🏆 Gana '+esc(S.n[S.win])+(S.retiro>=0?' por retiro':''):'Partido terminado')+'<br><span style="font-weight:600">'+esc(resTxt())+'</span></div>'+
+    '<div class="save"><b>Escalerilla</b><span class="note" style="margin:0">'+esc(gi.txt)+'</span><div class="row"><button class="b2" data-a="save"'+(gi.ok&&!S.saved?'':' disabled')+'>'+(S.saved?'Guardado ✓':MODO_PRUEBA?'Guardar en la escalerilla (prueba)':'Guardar en la escalerilla')+'</button></div></div>'+
+    '<div class="row"><button class="b1" data-a="pdf">⬇ Descargar PDF</button><button data-a="undo"'+(hist.length?'':' disabled')+'>↶ Deshacer</button><button data-a="new">'+(armed==='new'?'¿Seguro? Toca de nuevo':'Nuevo partido')+'</button></div>'+(msg?'<p class="note">'+esc(msg)+'</p>':'');
+  }else{
+    h+='<div class="grid">'+plHtml(0)+plHtml(1)+'</div><div class="row"><button data-a="undo"'+(hist.length?'':' disabled')+'>↶ Deshacer</button>'+
+      '<button data-a="ret">'+(armed==='ret'?'¿Quién se retira?':'Retiro')+'</button><button data-a="end">'+(armed==='end'?'¿Terminar? Toca de nuevo':'Terminar partido')+'</button></div>'+
+      (armed==='ret'?'<div class="row"><button class="bw" data-a="rt0">Se retira '+esc(S.n[0])+'</button><button class="bw" data-a="rt1">Se retira '+esc(S.n[1])+'</button></div>':'');
+  }
+  h+='<h2>Estadísticas</h2><div class="card">'+statsHtml()+'</div><h2>Juegos</h2><div class="card">'+logHtml()+'</div>';
+  app.innerHTML=h;
+}
+function setDur(k){return S.log.filter(g=>g.set===k).reduce((a,g)=>a+g.dur,0)}
+async function pdf(){
+  msg='';
+  if(!window.jspdf){msg='No se pudo cargar el generador de PDF.';return render()}
+  const d=new window.jspdf.jsPDF({unit:'mm',format:'a4'});let y=18;
+  const chk=n=>{if(y+n>284){d.addPage();y=18}};
+  const T=(t,x,sz,b)=>{d.setFontSize(sz);d.setFont('helvetica',b?'bold':'normal');d.text(String(t),x,y)};
+  T('Club de Tenis Peralillo · Resumen del partido',14,16,1);y+=7;
+  T(new Date(S.t0).toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'})+' · Duración total: '+fmt((S.tEnd-S.t0)/1000),14,10);y+=9;
+  T(S.n[0]+'  vs  '+S.n[1],14,14,1);y+=7;
+  T('Resultado: '+resTxt()+(S.win>=0?'   |   Ganador: '+S.n[S.win]+(S.retiro>=0?' (por retiro)':''):''),14,11);y+=6;
+  T('Formato: '+(S.stb?'2 sets + super tie-break a 10':'al mejor de '+S.best+' set(s)')+' · '+(S.noAd?'punto de oro':'con ventaja')+' · '+(S.noAd?'Puntos de oro: ':'Iguales: ')+S.deu,14,10);y+=9;
+  T('Sets',14,12,1);y+=5;
+  S.sets.forEach((x,i)=>{T('Set '+(i+1)+':  '+x[0]+' - '+x[1]+'   ('+fmt(setDur(i+1))+')',16,10);y+=5});
+  y+=4;T('Estadísticas',14,12,1);y+=3;d.setFillColor(227,237,230);d.rect(14,y,182,6,'F');y+=4.4;
+  d.setFontSize(9);d.setFont('helvetica','bold');d.text('Estadística',16,y);d.text(S.n[0].slice(0,18),130,y,{align:'center'});d.text(S.n[1].slice(0,18),170,y,{align:'center'});y+=5;
+  rows().forEach(r=>{chk(7);d.setFont('helvetica','normal');d.text(String(r[0]),16,y);d.text(String(r[1]),130,y,{align:'center'});d.text(String(r[2]),170,y,{align:'center'});d.setDrawColor(210);d.line(14,y+1.6,196,y+1.6);y+=5.6});
+  y+=6;chk(20);T('Detalle de juegos',14,12,1);y+=3;
+  const cols=[['Set',16],['Saque',30],['Gana',70],['Pts',110],['Faltas',126],['Dobles',144],['Vent.',162],['Tiempo',178]];
+  const head=()=>{d.setFillColor(227,237,230);d.rect(14,y,182,6,'F');y+=4.4;d.setFontSize(9);d.setFont('helvetica','bold');cols.forEach(c=>d.text(c[0],c[1],y));y+=5};
+  head();
+  S.log.forEach(g=>{if(y>280){d.addPage();y=18;head()}
+    d.setFont('helvetica','normal');d.setFontSize(9);
+    [g.set+(g.stb?' STB':g.tb?' TB':'')+(g.br?' *':''),S.n[g.srv],S.n[g.w],g.sc,g.f,g.d,S.noAd?'-':g.a,fmt(g.dur)].forEach((v,i)=>d.text(String(v).slice(0,22),cols[i][1],y));
+    d.setDrawColor(220);d.line(14,y+1.6,196,y+1.6);y+=5.4});
+  y+=4;chk(8);T('* quiebre de saque · TB tie-break · STB super tie-break · Vent. = ventajas en el juego',14,8);
+  try{d.save('partido-tenis-'+new Date(S.t0).toISOString().slice(0,10)+'.pdf');msg='PDF descargado.'}catch(e){msg='No se pudo descargar el PDF.'}
+  render();
+}
+document.addEventListener('change',e=>{const s=e.target.closest('[data-sel]');if(s){const x=$('#x'+s.dataset.sel);x.hidden=s.value!=='__x';if(!x.hidden)x.focus()}});
+document.addEventListener('click',e=>{
+  const pk=e.target.closest('[data-pick]');if(pk){U.pick=U.pick===pk.dataset.pick?null:pk.dataset.pick;return render()}
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+a.slice(-1);
+  if(a==='login')return login();
+  if(a==='sincuenta'){U.anon=true;return render()}
+  if(a==='unpick'){U.pick=null;return render()}
+  if(a==='ad'||a==='noadb'){$('#ad').setAttribute('aria-pressed',a==='ad');$('#noad').setAttribute('aria-pressed',a==='noadb');return}
+  if(a==='start')return start();
+  if(a==='pdf')return pdf();
+  if(a==='save')return guardar();
+  if(a==='undo')return undo();
+  if(a==='flt')return fault();
+  if(a==='rt0'||a==='rt1'){armed='';hist.push(JSON.stringify(S));finish(-1,i);return render()}
+  if(a==='end'||a==='new'||a==='ret'){if(armed===a&&a!=='ret'){armed='';if(a==='new'){S=null;hist=[];msg='';clearInterval(tmr);persist();loadClub();return render()}hist.push(JSON.stringify(S));finish(-1);return render()}
+    armed=armed===a?'':a;render();if(a!=='ret')setTimeout(()=>{if(armed===a){armed='';if(S)render()}},3500);return}
+  if(a.startsWith('pt'))return point(i,'pt');
+  if(a.startsWith('ace'))return point(i,'ace');
+  if(a.startsWith('wn'))return point(i,'win');
+  if(a.startsWith('ue'))return point(1-i,'ue');
+});
+if(restore()){if(!S.done){tick();keepAwake()}U.loading=false;render();loadClub()}else loadClub();
+</script>
+</body>
+</html>
