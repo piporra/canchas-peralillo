@@ -318,7 +318,9 @@ function render(){
   }else{
     h+='<div class="grid">'+plHtml(0)+plHtml(1)+'</div><div class="row"><button data-a="undo"'+(hist.length?'':' disabled')+'>↶ Deshacer</button>'+
       '<button data-a="ret">'+(armed==='ret'?'¿Quién se retira?':'Retiro')+'</button><button data-a="end">'+(armed==='end'?'¿Terminar? Toca de nuevo':'Terminar partido')+'</button></div>'+
-      (armed==='ret'?'<div class="row"><button class="bw" data-a="rt0">Se retira '+esc(S.n[0])+'</button><button class="bw" data-a="rt1">Se retira '+esc(S.n[1])+'</button></div>':'');
+      (armed==='ret'?'<div class="row"><button class="bw" data-a="rt0">Se retira '+esc(S.n[0])+'</button><button class="bw" data-a="rt1">Se retira '+esc(S.n[1])+'</button></div>':'')+
+      '<div class="row"><button class="bw" data-a="cancel" style="border-style:dashed">'+(armed==='cancel'?'¿Cancelar el arbitraje? Se borra este marcador · Toca de nuevo':'✕ Cancelar partido / arbitraje')+'</button></div>'+
+      (armed==='cancel'?'<p class="note">No se guarda nada en la escalerilla. Si solo quieres cerrar el partido con el resultado actual, usa «Terminar partido».</p>':'');
   }
   h+='<h2>Estadísticas</h2><div class="card">'+statsHtml()+'</div><h2>Juegos</h2><div class="card">'+logHtml()+'</div>';
   app.innerHTML=h;
@@ -370,6 +372,8 @@ document.addEventListener('click',e=>{
   if(a==='undo')return undo();
   if(a==='flt')return fault();
   if(a==='rt0'||a==='rt1'){armed='';hist.push(JSON.stringify(S));finish(-1,i);return render()}
+  if(a==='cancel'){if(armed==='cancel'){armed='';S=null;hist=[];msg='';clearInterval(tmr);try{wake&&wake.release()}catch(e){}persist();loadClub();return render()}
+    armed='cancel';render();setTimeout(()=>{if(armed==='cancel'){armed='';if(S)render()}},5000);return}
   if(a==='end'||a==='new'||a==='ret'){if(armed===a&&a!=='ret'){armed='';if(a==='new'){S=null;hist=[];msg='';clearInterval(tmr);persist();loadClub();return render()}hist.push(JSON.stringify(S));finish(-1);return render()}
     armed=armed===a?'':a;render();if(a!=='ret')setTimeout(()=>{if(armed===a){armed='';if(S)render()}},3500);return}
   if(a.startsWith('pt'))return point(i,'pt');
