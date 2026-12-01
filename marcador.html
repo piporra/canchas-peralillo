@@ -68,7 +68,7 @@ input,select{width:100%;font:inherit;padding:11px;border-radius:10px;border:1px 
 // Toma los socios y las reservas del día desde la app del club.
 // MODO_PRUEBA = true: no guarda nada en la escalerilla (solo muestra lo que guardaría).
 // ======================================================================
-const MODO_PRUEBA=true;
+const MODO_PRUEBA=false;
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mk=()=>({pts:0,aces:0,df:0,f1:0,win:0,ue:0,bpo:0,bpc:0,adv:0,gm:0,fsA:0,fsI:0,sp:0,spw:0});
@@ -121,7 +121,8 @@ function start(){
     ids=[a&&a!=='__x'?a:null,b&&b!=='__x'?b:null];
     if(ids[0]&&ids[0]===ids[1]){U.err='Elige dos jugadores distintos.';return render()}}
   const fmtSel=$('#bo').value;
-  S={n:[n0,n1],ids,reserva:m?m.id:null,esc:m?m.esc:null,best:fmtSel==='1'?1:3,stb:fmtSel==='3stb',noAd:$('#noad').getAttribute('aria-pressed')==='true',
+  const cn=$('#cn');
+  S={n:[n0,n1],ids,cancha:m?m.cancha:(cn?+cn.value:1),fecha:hoyKey(),hora:m?m.hora:new Date(new Date().toLocaleString('en-US',{timeZone:'America/Santiago'})).getHours(),saved:false,reserva:m?m.id:null,esc:m?m.esc:null,best:fmtSel==='1'?1:3,stb:fmtSel==='3stb',noAd:$('#noad').getAttribute('aria-pressed')==='true',
     srv:+$('#fs').value,sets:[],g:[0,0],p:[0,0],tb:false,super:false,tbF:0,sw:[0,0],st:[mk(),mk()],log:[],deu:0,
     t0:Date.now(),gs:Date.now(),fs:true,gf:0,gd:0,ga:0,done:false,tEnd:0,win:-1,retiro:-1};
   hist=[];U.err='';tick();persist();keepAwake();render();
@@ -213,21 +214,32 @@ const resTxt=()=>S.sets.map(x=>x[0]+'-'+x[1]).join('  ')+(S.retiro>=0?'  (ret.)'
 function guardarInfo(){
   if(S.win<0)return{ok:false,txt:'El partido terminó sin ganador: no se puede anotar en la escalerilla.'};
   if(!S.reserva){
-    if(S.ids[0]&&S.ids[1])return{ok:true,txt:'Partido sin reserva entre dos socios: un administrador lo anotaría como «partido sin reserva».'};
+    if(S.ids[0]&&S.ids[1])return U.admin?{ok:true,txt:'Partido sin reserva: se anotará en la escalerilla como '+resTxt()+'. Gana '+S.n[S.win]+'.'}:{ok:false,txt:'Partido sin reserva: solo un administrador puede anotarlo en la escalerilla.'};
     return{ok:false,txt:'Para la escalerilla los dos jugadores deben ser socios con cuenta.'};
   }
   if(S.esc===false)return{ok:false,txt:'Es un partido amistoso: no cuenta para la escalerilla.'};
   if(!S.ids[1])return{ok:false,txt:'El rival de esta reserva no tiene cuenta en la app: no cuenta para la escalerilla.'};
-  return{ok:true,txt:'Se anotaría en la reserva '+S.reserva+' como '+resTxt()+'. Gana '+S.n[S.win]+(S.retiro>=0?' por retiro de '+S.n[S.retiro]:'')+'.'};
+  return{ok:true,txt:(MODO_PRUEBA?'Se anotaría':'Se anotará')+' en la reserva '+S.reserva+' como '+resTxt()+'. Gana '+S.n[S.win]+(S.retiro>=0?' por retiro de '+S.n[S.retiro]:'')+'.'};
 }
 async function guardar(){
   const g=guardarInfo();
   if(MODO_PRUEBA){msg='Modo prueba: no se guardó nada. '+g.txt;return render()}
-  // (Se activa cuando se apruebe: registrar_resultado / crear_partido + resultado_partido)
+  if(!g.ok||S.saved||!sb)return;
+  const ret=S.retiro>=0?S.ids[S.retiro]:null;
+  let error=null;
+  if(S.reserva){
+    ({error}=await sb.rpc('registrar_resultado',{p_reserva:S.reserva,p_rival:S.ids[1],p_sets:S.sets,p_retiro:ret}));
+  }else{
+    const c=await sb.rpc('crear_partido',{p_jugador:S.ids[0],p_rival:S.ids[1],p_fecha:S.fecha,p_hora:S.hora,p_cancha:S.cancha});
+    error=c.error;
+    if(!error)({error}=await sb.rpc('resultado_partido',{p_id:c.data,p_sets:S.sets,p_retiro:ret}));
+  }
+  if(error){msg='No se pudo guardar: '+(error.message||'error');return render()}
+  S.saved=true;msg='✅ Resultado guardado en la escalerilla.';persist();render();
 }
 
 // ---------------- pantallas ----------------
-const topHtml=()=>'<div class="top"><img src="logo.png" alt=""><div><b>Club de Tenis Peralillo</b><small>Marcador del árbitro</small></div></div>'+
+const topHtml=()=>'<div class="top"><img src="logo.png" alt=""><div style="flex:1"><b>Club de Tenis Peralillo</b><small>Marcador del árbitro</small></div><a href="./" style="color:var(--gr);font-weight:800;font-size:13px;text-decoration:none">‹ Volver a la app</a></div>'+
   (MODO_PRUEBA?'<div class="test">🧪 Versión de prueba: puedes usarla libremente, no guarda resultados en la escalerilla.</div>':'');
 function loginHtml(){
   return topHtml()+'<h1>Ingresa con tu cuenta del club</h1><div class="card"><label for="le">Correo</label><input id="le" type="email" autocomplete="email">'+
@@ -248,7 +260,7 @@ function setup(){
   }
   h+='<h2>'+(U.uid?'O elige los jugadores':'Jugadores')+'</h2><div class="card">';
   if(m)h+='<p style="margin:0"><b>'+esc(m.an)+' vs '+esc(m.bn||'por definir')+'</b><br><span class="note">Reserva de hoy a las '+hh(m.hora)+' · Cancha '+m.cancha+'</span></p><div class="row"><button data-a="unpick">Elegir otros jugadores</button></div>';
-  else if(U.uid)h+='<label>Jugador 1</label>'+sel(0)+'<label>Jugador 2</label>'+sel(1);
+  else if(U.uid)h+='<label>Jugador 1</label>'+sel(0)+'<label>Jugador 2</label>'+sel(1)+'<label for="cn">Cancha</label><select id="cn"><option value="1">Cancha 1</option><option value="2">Cancha 2</option></select>';
   else h+='<label>Jugador 1</label><input id="x0" placeholder="Jugador 1" maxlength="30"><label>Jugador 2</label><input id="x1" placeholder="Jugador 2" maxlength="30"><input id="s0" type="hidden"><input id="s1" type="hidden">';
   h+='<label for="bo">Formato</label><select id="bo"><option value="3">Al mejor de 3 sets</option><option value="3stb">2 sets + super tie-break a 10</option><option value="1">1 set</option></select>'+
     '<label>Puntuación en iguales</label><div class="seg"><button data-a="ad" aria-pressed="true" id="ad">Con ventaja</button><button data-a="noadb" aria-pressed="false" id="noad">Punto de oro</button></div>'+
@@ -277,7 +289,7 @@ function render(){
   if(S.done){
     const gi=guardarInfo();
     h+='<div class="win">'+(S.win>=0?'🏆 Gana '+esc(S.n[S.win])+(S.retiro>=0?' por retiro':''):'Partido terminado')+'<br><span style="font-weight:600">'+esc(resTxt())+'</span></div>'+
-    '<div class="save"><b>Escalerilla</b><span class="note" style="margin:0">'+esc(gi.txt)+'</span><div class="row"><button class="b2" data-a="save"'+(gi.ok?'':' disabled')+'>'+(MODO_PRUEBA?'Guardar en la escalerilla (prueba)':'Guardar en la escalerilla')+'</button></div></div>'+
+    '<div class="save"><b>Escalerilla</b><span class="note" style="margin:0">'+esc(gi.txt)+'</span><div class="row"><button class="b2" data-a="save"'+(gi.ok&&!S.saved?'':' disabled')+'>'+(S.saved?'Guardado ✓':MODO_PRUEBA?'Guardar en la escalerilla (prueba)':'Guardar en la escalerilla')+'</button></div></div>'+
     '<div class="row"><button class="b1" data-a="pdf">⬇ Descargar PDF</button><button data-a="undo"'+(hist.length?'':' disabled')+'>↶ Deshacer</button><button data-a="new">'+(armed==='new'?'¿Seguro? Toca de nuevo':'Nuevo partido')+'</button></div>'+(msg?'<p class="note">'+esc(msg)+'</p>':'');
   }else{
     h+='<div class="grid">'+plHtml(0)+plHtml(1)+'</div><div class="row"><button data-a="undo"'+(hist.length?'':' disabled')+'>↶ Deshacer</button>'+
