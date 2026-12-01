@@ -317,10 +317,10 @@ function render(){
     '<div class="row"><button class="b1" data-a="pdf">⬇ Descargar PDF</button><button data-a="undo"'+(hist.length?'':' disabled')+'>↶ Deshacer</button><button data-a="new">'+(armed==='new'?'¿Seguro? Toca de nuevo':'Nuevo partido')+'</button></div>'+(msg?'<p class="note">'+esc(msg)+'</p>':'');
   }else{
     h+='<div class="grid">'+plHtml(0)+plHtml(1)+'</div><div class="row"><button data-a="undo"'+(hist.length?'':' disabled')+'>↶ Deshacer</button>'+
-      '<button data-a="ret">'+(armed==='ret'?'¿Quién se retira?':'Retiro')+'</button><button data-a="end">'+(armed==='end'?'¿Terminar? Toca de nuevo':'Terminar partido')+'</button></div>'+
+      '<button data-a="ret">'+(armed==='ret'?'¿Quién se retira?':'Retiro')+'</button><button data-a="end">'+(armed==='end'?'¿Partido finalizado? Toca de nuevo':'Partido finalizado')+'</button></div>'+
       (armed==='ret'?'<div class="row"><button class="bw" data-a="rt0">Se retira '+esc(S.n[0])+'</button><button class="bw" data-a="rt1">Se retira '+esc(S.n[1])+'</button></div>':'')+
       '<div class="row"><button class="bw" data-a="cancel" style="border-style:dashed">'+(armed==='cancel'?'¿Cancelar el arbitraje? Se borra este marcador · Toca de nuevo':'✕ Cancelar partido / arbitraje')+'</button></div>'+
-      (armed==='cancel'?'<p class="note">No se guarda nada en la escalerilla. Si solo quieres cerrar el partido con el resultado actual, usa «Terminar partido».</p>':'');
+      (armed==='cancel'?'<p class="note">No se guarda nada en la escalerilla. Si solo quieres cerrar el partido con el resultado actual, usa «Partido finalizado».</p>':'');
   }
   h+='<h2>Estadísticas</h2><div class="card">'+statsHtml()+'</div><h2>Juegos</h2><div class="card">'+logHtml()+'</div>';
   app.innerHTML=h;
