@@ -205,6 +205,7 @@ function ptTxt(i){
   if(a>=3&&b>=3){if(S.noAd)return '40';return a===b?'40':(a>b?'Ad':'40')}
   return MAP[Math.min(a,3)];
 }
+const sinJugar=()=>!S.sets.length&&!S.g[0]&&!S.g[1]&&!S.p[0]&&!S.p[1];
 function pct(a,b){return b?Math.round(a*100/b)+'%':'–'}
 function rows(){
   const s=S.st;
@@ -227,7 +228,7 @@ function logHtml(){
   S.log.slice().reverse().map(g=>'<tr><td>'+g.set+(g.stb?' STB':g.tb?' TB':'')+(g.br?' ✱':'')+'</td><td>'+esc(S.n[g.srv])+'</td><td>'+esc(S.n[g.w])+'</td><td>'+g.sc+'</td><td>'+g.f+'</td><td>'+g.d+'</td>'+(S.noAd?'':'<td>'+g.a+'</td>')+'<td>'+fmt(g.dur)+'</td></tr>').join('')+
   '</table></div><p class="note">✱ = quiebre de saque · TB = tie-break · STB = super tie-break a 10</p>';
 }
-const resTxt=()=>S.sets.map(x=>x[0]+'-'+x[1]).join('  ')+(S.retiro>=0?'  (ret.)':'');
+const resTxt=()=>S.retiro>=0&&!S.sets.length?'W.O.':S.sets.map(x=>x[0]+'-'+x[1]).join('  ')+(S.retiro>=0?'  (ret.)':'');
 
 // ---------------- qué se guardaría en la escalerilla ----------------
 function guardarInfo(){
@@ -238,7 +239,7 @@ function guardarInfo(){
   }
   if(S.esc===false)return{ok:false,txt:'Es un partido amistoso: no cuenta para la escalerilla.'};
   if(!S.ids[1])return{ok:false,txt:'El rival de esta reserva no tiene cuenta en la app: no cuenta para la escalerilla.'};
-  return{ok:true,txt:(MODO_PRUEBA?'Se anotaría':'Se anotará')+' en la reserva '+S.reserva+' como '+resTxt()+'. Gana '+S.n[S.win]+(S.retiro>=0?' por retiro de '+S.n[S.retiro]:'')+'.'};
+  return{ok:true,txt:(MODO_PRUEBA?'Se anotaría':'Se anotará')+' en la reserva '+S.reserva+' como '+resTxt()+'. Gana '+S.n[S.win]+(S.retiro>=0?(S.sets.length?' por retiro de ':' por W.O. de ')+S.n[S.retiro]:'')+'.'};
 }
 async function guardar(){
   const g=guardarInfo();
@@ -312,13 +313,13 @@ function render(){
   h+='</div>';
   if(S.done){
     const gi=guardarInfo();
-    h+='<div class="win">'+(S.win>=0?'🏆 Gana '+esc(S.n[S.win])+(S.retiro>=0?' por retiro':''):'Partido terminado')+'<br><span style="font-weight:600">'+esc(resTxt())+'</span></div>'+
+    h+='<div class="win">'+(S.win>=0?'🏆 Gana '+esc(S.n[S.win])+(S.retiro>=0?(S.sets.length?' por retiro':' por W.O.'):''):'Partido terminado')+'<br><span style="font-weight:600">'+esc(resTxt())+'</span></div>'+
     '<div class="save"><b>Escalerilla</b><span class="note" style="margin:0">'+esc(gi.txt)+'</span><div class="row"><button class="b2" data-a="save"'+(gi.ok&&!S.saved?'':' disabled')+'>'+(S.saved?'Guardado ✓':MODO_PRUEBA?'Guardar en la escalerilla (prueba)':'Guardar en la escalerilla')+'</button></div></div>'+
     '<div class="row"><button class="b1" data-a="pdf">⬇ Descargar PDF</button><button data-a="undo"'+(hist.length?'':' disabled')+'>↶ Deshacer</button><button data-a="new">'+(armed==='new'?'¿Seguro? Toca de nuevo':'Nuevo partido')+'</button></div>'+(msg?'<p class="note">'+esc(msg)+'</p>':'');
   }else{
     h+='<div class="grid">'+plHtml(0)+plHtml(1)+'</div><div class="row"><button data-a="undo"'+(hist.length?'':' disabled')+'>↶ Deshacer</button>'+
-      '<button data-a="ret">'+(armed==='ret'?'¿Quién se retira?':'Retiro')+'</button><button data-a="end">'+(armed==='end'?'¿Partido finalizado? Toca de nuevo':'Partido finalizado')+'</button></div>'+
-      (armed==='ret'?'<div class="row"><button class="bw" data-a="rt0">Se retira '+esc(S.n[0])+'</button><button class="bw" data-a="rt1">Se retira '+esc(S.n[1])+'</button></div>':'')+
+      '<button data-a="ret">'+(armed==='ret'?'¿Quién se retira?':'Retiro / W.O.')+'</button><button data-a="end">'+(armed==='end'?'¿Partido finalizado? Toca de nuevo':'Partido finalizado')+'</button></div>'+
+      (armed==='ret'?'<div class="row"><button class="bw" data-a="rt0">'+(sinJugar()?'W.O.: no se presentó ':'Se retira ')+esc(S.n[0])+'</button><button class="bw" data-a="rt1">'+(sinJugar()?'W.O.: no se presentó ':'Se retira ')+esc(S.n[1])+'</button></div>':'')+
       '<div class="row"><button class="bw" data-a="cancel" style="border-style:dashed">'+(armed==='cancel'?'¿Cancelar el arbitraje? Se borra este marcador · Toca de nuevo':'✕ Cancelar partido / arbitraje')+'</button></div>'+
       (armed==='cancel'?'<p class="note">No se guarda nada en la escalerilla. Si solo quieres cerrar el partido con el resultado actual, usa «Partido finalizado».</p>':'');
   }

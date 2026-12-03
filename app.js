@@ -62,7 +62,7 @@ function setsOficial(sets,gj){const out=[];let nw=0;
     if((hi>=6&&hi-lo>=2)||(hi===7&&(lo===5||lo===6))){out.push([a,b]);if((a>b)===gj)nw++}
     else{let l=gj?b:a;const w=l>=5?7:6;l=Math.min(l,6);out.push(gj?[w,l]:[l,w]);nw++}}
   while(nw<2){out.push(gj?[6,0]:[0,6]);nw++}return out}
-function setsTxt(sets,flip,ret,gj){if(ret)sets=setsOficial(sets,gj);const t=(sets||[]).map(([a,b])=>flip?`${b}-${a}`:`${a}-${b}`).join(" · ");return ret?t+" (ret.)":t}
+function setsTxt(sets,flip,ret,gj){if(ret&&!(sets&&sets.length))return "W.O.";if(ret)sets=setsOficial(sets,gj);const t=(sets||[]).map(([a,b])=>flip?`${b}-${a}`:`${a}-${b}`).join(" · ");return ret?t+" (ret.)":t}
 const placed=()=>st.ladder.filter(x=>x.clasificado!==false);
 function myDayCount(k){return [...st.mine,...(st.asRival||[])].filter(r=>r.estado==="confirmada"&&r.fecha===k).length}
 function fmtJ(a){return a.map(([x,y])=>`${x}–${y}`).join(", ")+" h"}
@@ -273,7 +273,7 @@ async function openResult(id,admin){
     $("resRival").innerHTML=`<option value="${r.user_id}" selected>${esc(r.reservo)}</option>`;$("resRival").disabled=true;
   }
   let sets=m?m.sets:[];if(st.resAsRival)sets=sets.map(([a,b])=>[b,a]);
-  const leftId=st.resAsRival?st.uid:r.user_id;st.retPre=m&&m.retiro?(m.retiro===leftId?"A":"B"):"";
+  const leftId=st.resAsRival?st.uid:r.user_id;st.retPre=m&&m.retiro?((m.sets&&m.sets.length?"":"wo")+(m.retiro===leftId?"A":"B")):"";
   [["s1a","s1b"],["s2a","s2b"],["s3a","s3b"]].forEach(([x,y],i)=>{$(x).value=sets[i]?sets[i][0]:"";$(y).value=sets[i]?sets[i][1]:""});
   $("resDelete").hidden=!m;delete $("resDelete").dataset.armed;$("resDelete").textContent="Borrar este resultado";
   go("result");renderVerdict();
@@ -286,7 +286,7 @@ async function openFree(id){
   $("resInfo").innerHTML=`<b>${nice(m.fecha)}</b> · ${COURTS[m.cancha-1].name} · ${hh(m.hora)}<div class="note" style="margin-top:6px">Partido sin reserva. Anota el marcador desde el lado de <b>${esc(m.jugador)}</b>.</div>`;
   $("resRivalLabel").firstChild.textContent="Rival";
   $("resRival").innerHTML=`<option value="${m.rival_id}" selected>${esc(m.rival)}</option>`;$("resRival").disabled=true;
-  const sets=m.sets||[];st.retPre=m.retiro?(m.retiro===m.jugador_id?"A":"B"):"";
+  const sets=m.sets||[];st.retPre=m.retiro?((m.sets&&m.sets.length?"":"wo")+(m.retiro===m.jugador_id?"A":"B")):"";
   [["s1a","s1b"],["s2a","s2b"],["s3a","s3b"]].forEach(([x,y],i)=>{$(x).value=sets[i]?sets[i][0]:"";$(y).value=sets[i]?sets[i][1]:""});
   $("resDelete").hidden=false;delete $("resDelete").dataset.armed;$("resDelete").textContent="Borrar este partido";
   go("result");renderVerdict();
@@ -300,7 +300,10 @@ async function openNewMatch(){
   $("nmErr").hidden=true;go("match");
 }
 function readSets(){
-  const ret=$("resRet").value;
+  const rv=$("resRet").value;
+  // W.O.: no se presentó → sin sets; cuenta como 6-0 6-0 para el ganador en el desempate
+  if(rv==="woA"||rv==="woB")return {sets:[],win:rv==="woB",a:0,c:0,ret:rv.slice(2),wo:true};
+  const ret=rv;
   const v=id=>{const s=$(id).value.trim();return s===""?null:Number(s)};
   const sets=[[v("s1a"),v("s1b")],[v("s2a"),v("s2b")],[v("s3a"),v("s3b")]].filter(s=>s[0]!==null||s[1]!==null);
   if(!sets.length&&!ret)return {err:"Anota el marcador de al menos un set."};
@@ -318,11 +321,14 @@ function renderVerdict(){
   const sel=$("resRival"),name=sel.value?sel.options[sel.selectedIndex].text:"Rival",o=$("resOwnerName").textContent;
   $("resRivalName").textContent=name;
   const rs=$("resRet"),cur=st.retPre!==undefined?st.retPre:rs.value;st.retPre=undefined;
-  rs.innerHTML=`<option value="">No, se jugó completo</option><option value="A">Se retiró ${esc(o==="Tú"?"yo":o)}</option><option value="B">Se retiró ${esc(name)}</option>`;rs.value=cur;
+  rs.innerHTML=`<option value="">No, se jugó completo</option><option value="A">Se retiró ${esc(o==="Tú"?"yo":o)}</option><option value="B">Se retiró ${esc(name)}</option><option value="woA">W.O.: no se presentó ${esc(o==="Tú"?"yo":o)}</option><option value="woB">W.O.: no se presentó ${esc(name)}</option>`;rs.value=cur;
+  const wo=cur==="woA"||cur==="woB";document.querySelector("#v-result .sets").style.opacity=wo?.35:1;document.querySelectorAll("#v-result .sets input").forEach(i=>i.disabled=wo);
   const r=readSets(),v=$("resVerdict");
   if(r.err){v.className="verdict bad";v.innerHTML=`<b>Revisa el marcador</b>${esc(r.err)}`;return}
   v.className="verdict";
   const me=!st.resAdmin&&o==="Tú",w=r.win?o:name,l=r.win?name:o;
+  if(r.wo){v.innerHTML=me?(r.win?`<b>Ganaste por W.O.</b>${esc(name)} no se presentó. Sumas 1 punto y cuenta como 6-0 6-0 en el desempate.`:`<b>Perdiste por W.O.</b>${esc(name)} suma 1 punto.`)
+    :`<b>Ganó ${esc(w)} por W.O.</b>${esc(l)} no se presentó. ${esc(w)} suma 1 punto y cuenta como 6-0 6-0 en el desempate.`;return}
   if(r.ret){v.innerHTML=me?(r.win?`<b>Ganaste por retiro de ${esc(name)}</b>Sumas 1 punto. Los sets que faltaban cuentan para ti en el desempate.`:`<b>Perdiste por retiro</b>${esc(name)} suma 1 punto.`)
     :`<b>Ganó ${esc(w)} por retiro de ${esc(l)}</b>${esc(w)} suma 1 punto. Los sets que faltaban cuentan para ${esc(w)} en el desempate.`;return}
   v.innerHTML=me?(r.win?`<b>Ganaste ${r.a} sets a ${r.c}</b>Sumas 1 punto.`:`<b>Perdiste ${r.a} sets a ${r.c}</b>${esc(name)} suma 1 punto.`)
