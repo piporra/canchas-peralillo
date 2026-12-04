@@ -67,7 +67,8 @@ function setsOficial(sets,gj){const out=[];let nw=0;
   while(nw<2){out.push(gj?[6,0]:[0,6]);nw++}return out}
 function setsTxt(sets,flip,ret,gj){if(ret&&!(sets&&sets.length))return "W.O.";if(ret)sets=setsOficial(sets,gj);const t=(sets||[]).map(([a,b])=>flip?`${b}-${a}`:`${a}-${b}`).join(" · ");return ret?t+" (ret.)":t}
 const placed=()=>st.ladder.filter(x=>x.clasificado!==false);
-function myDayCount(k){return [...st.mine,...(st.asRival||[])].filter(r=>r.estado==="confirmada"&&r.fecha===k).length}
+// Cuenta solo partidos de escalerilla (los amistosos no cuentan para el límite diario)
+function myDayCount(k){return [...st.mine,...(st.asRival||[])].filter(r=>r.estado==="confirmada"&&r.fecha===k&&r.escalerilla!==false).length}
 function fmtJ(a){return a.map(([x,y])=>`${x}–${y}`).join(", ")+" h"}
 
 /* ---------- conexión ---------- */
@@ -134,7 +135,7 @@ function renderDates(){
   const hol=holidayName(st.date);
   if(bookable(st.date))$("dayInfo").innerHTML=`<b>${esc(hol?"Feriado: "+hol:especial(st.date)?"Fin de semana":"Día hábil")}</b> · ${nice(st.date)} · sin costo para socios`;
   else{const no=nextOpen();$("dayInfo").innerHTML=no?`<b>Las reservas para el ${nice(no.k)} se abren el ${nice(no.ap)}.</b>`:"<b>No hay días disponibles por ahora.</b>"}
-  $("winInfo").textContent=`Los fines de semana se reservan desde el ${DIA_NOMBRE[ABRE_DIA()]}${ABRE_AMI()?` (los amistosos, desde el ${DIA_NOMBRE[ABRE_AMI()%7]})`:""} y los feriados desde ${ABRE_FER()} ${ABRE_FER()===1?"día":"días"} antes.${LIM_DIA()?` Cada jugador puede jugar ${LIM_DIA()===1?"un partido":LIM_DIA()+" partidos"} por día, sin importar quién reserve.`:""}`;
+  $("winInfo").textContent=`Los fines de semana se reservan desde el ${DIA_NOMBRE[ABRE_DIA()]}${ABRE_AMI()?` (los amistosos, desde el ${DIA_NOMBRE[ABRE_AMI()%7]})`:""} y los feriados desde ${ABRE_FER()} ${ABRE_FER()===1?"día":"días"} antes.${LIM_DIA()?` Cada jugador puede jugar ${LIM_DIA()===1?"un partido":LIM_DIA()+" partidos"} de escalerilla por día, sin importar quién reserve (los amistosos no cuentan).`:""}`;
 }
 function renderSlots(){
   if(!bookable(st.date)){$("slots").innerHTML="";return}
@@ -388,7 +389,7 @@ function renderProfile(){
   if(logged){const ok=st.alDia.has(st.uid);$("pCuota").innerHTML=`${ok?`<span class="cuota ok">Al día</span> <span style="color:var(--muted);font-weight:600">${MONTHS[today.getMonth()]} · $5.000 mensual</span>`:`<span style="color:var(--muted);font-weight:600">Sin registrar este mes · puedes reservar igual</span>`}`;
     $("pAvatar").innerHTML=avatar(st.uid,st.profile?.nombre,72);$("pName").textContent=st.profile?.nombre||"—";$("pPhone").textContent=st.profile?.telefono||"—";$("pEmail").textContent=st.email}
   $("pHours").innerHTML=SOLO()?`Sábados, domingos y feriados: ${fmtJ(jFin())}`:`Lunes a viernes: ${fmtJ(jSem())}<br>Sábados, domingos y feriados: ${fmtJ(jFin())}`;
-  $("pRules").textContent=`Fines de semana: se reservan desde el ${DIA_NOMBRE[ABRE_DIA()]} · Feriados: desde ${ABRE_FER()} ${ABRE_FER()===1?"día":"días"} antes${LIM_DIA()?` · Máximo ${LIM_DIA()===1?"un partido":LIM_DIA()+" partidos"} por jugador al día`:""} · Sin costo para socios.`;
+  $("pRules").textContent=`Fines de semana: se reservan desde el ${DIA_NOMBRE[ABRE_DIA()]} · Feriados: desde ${ABRE_FER()} ${ABRE_FER()===1?"día":"días"} antes${LIM_DIA()?` · Máximo ${LIM_DIA()===1?"un partido":LIM_DIA()+" partidos"} de escalerilla por jugador al día (los amistosos no cuentan)`:""} · Sin costo para socios.`;
 }
 function admCard(r,mode){
   const p=r.perfiles||{};
@@ -593,8 +594,8 @@ $("cta").onclick=async()=>{
   if(st.view!=="confirm"||busy)return;
   if(isTaken(st.date,st.court,st.hour))return showErr("confirmErr","Ese horario se acaba de ocupar. Vuelve y elige otro.");
   const holder=st.isAdmin&&$("cfHolder")?$("cfHolder").value:"";
-  if(!holder&&LIM_DIA()&&myDayCount(st.date)>=LIM_DIA())return showErr("confirmErr",LIM_DIA()===1?"Ya tienes un partido ese día. Cada jugador puede jugar un partido por día.":`Ya tienes ${LIM_DIA()} partidos ese día, que es el máximo por jugador.`);
   const mf=mfRead("cf",true);if(mf.err)return showErr("confirmErr",mf.err);
+  if(!holder&&mf.e!==false&&LIM_DIA()&&myDayCount(st.date)>=LIM_DIA())return showErr("confirmErr",LIM_DIA()===1?"Ya tienes un partido ese día. Cada jugador puede jugar un partido por día.":`Ya tienes ${LIM_DIA()} partidos ese día, que es el máximo por jugador.`);
   {const ap=mf.e===false&&!(st.isAdmin&&$("cfHolder")&&$("cfHolder").value)?aperturaAmistoso(st.date):null;
    if(ap&&key(today)<ap)return showErr("confirmErr",`Los partidos amistosos del ${nice(st.date)} se reservan desde el ${DIA_NOMBRE[ABRE_AMI()%7]} ${nice(ap)}. Antes de eso solo se reservan partidos de escalerilla.`)}
   busy=true;$("cta").disabled=true;

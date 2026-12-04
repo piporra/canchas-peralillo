@@ -1,0 +1,6 @@
+-- Los amistosos no cuentan ni se limitan por la regla de 1 partido por jugador al día
+-- (migración club_tenis_29_amistosos_no_cuentan_limite).
+-- partidos_del_dia cuenta solo reservas con escalerilla distinta de false (+ partidos sin reserva).
+-- reservar(6): si es amistoso no valida rival y marca ctp.amistoso para que reservar(3) no valide al socio.
+-- reservar_para: valida socio y rival solo si es escalerilla.
+-- editar_partido_reserva: al pasar a escalerilla valida al socio y al rival (excluyendo esa reserva).
