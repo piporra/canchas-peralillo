@@ -2,6 +2,9 @@
 "use strict";
 
 const COURTS=[{id:1,name:"Cancha 1",type:"Arcilla"},{id:2,name:"Cancha 2",type:"Arcilla"}];
+// Canchas que solo se usan en partidos sin reserva (no se reservan por la app)
+const OTRAS_CANCHAS={3:"Cancha Tío César"};
+const courtName=n=>(COURTS[n-1]&&COURTS[n-1].name)||OTRAS_CANCHAS[n]||("Cancha "+n);
 const DEF_SEMANA=[[8,10],[10,12],[16,18],[18,20],[20,21]];
 const DEF_FINDE=[[8,10],[10,12],[12,14],[14,16],[16,18]];
 const MONTHS=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
@@ -207,7 +210,7 @@ async function openEdit(id,admin){
   await ensureSocios();
   const r=(admin?st.adminRes:st.mine).find(x=>x.id===id);if(!r)return;
   st.editTarget=r;st.editAdmin=!!admin;$("editErr").hidden=true;
-  $("editInfo").innerHTML=`<b>${nice(r.fecha)}</b> · ${COURTS[r.cancha-1].name} · ${hh(r.hora)} – ${hh(r.fin)}${admin?`<div class="note" style="margin-top:6px">Reservó <b>${esc((r.perfiles||{}).nombre||"")}</b>.</div>`:""}`;
+  $("editInfo").innerHTML=`<b>${nice(r.fecha)}</b> · ${courtName(r.cancha)} · ${hh(r.hora)} – ${hh(r.fin)}${admin?`<div class="note" style="margin-top:6px">Reservó <b>${esc((r.perfiles||{}).nombre||"")}</b>.</div>`:""}`;
   $("editFields").innerHTML=matchFields("ed",r,r.user_id);mfSync("ed");go("edit");
 }
 function renderSummary(){
@@ -220,7 +223,7 @@ function renderSummary(){
 function renderList(){
   if(!st.uid){$("list").innerHTML=`<div class="card empty">Ingresa con tu cuenta para ver tus reservas.<br><br><button class="cta" data-login="1">Ingresar</button></div>`;return}
   const card=(r,extra)=>{const d=parse(r.fecha);return `<div class="card"><div class="res"><div class="when"><b>${d.getDate()}</b><small>${MONTHS[d.getMonth()].slice(0,3)}</small></div>
-    <div class="info"><strong>${COURTS[r.cancha-1].name} · ${hh(r.hora)} – ${hh(r.fin)}</strong><small>${DAYS[d.getDay()]} · ${esc(r.id)}</small><small style="display:block">${r.comoRival?`vs ${esc(r.reservo)} (reservó) · `:rivalTxt(r)?"vs "+esc(rivalTxt(r))+" · ":""}${tipoTxt(r)}</small>${extra.chip?`<div style="margin-top:4px"><span class="chip ${r.estado}">${LABEL[r.estado]}</span></div>`:""}</div>
+    <div class="info"><strong>${courtName(r.cancha)} · ${hh(r.hora)} – ${hh(r.fin)}</strong><small>${DAYS[d.getDay()]} · ${esc(r.id)}</small><small style="display:block">${r.comoRival?`vs ${esc(r.reservo)} (reservó) · `:rivalTxt(r)?"vs "+esc(rivalTxt(r))+" · ":""}${tipoTxt(r)}</small>${extra.chip?`<div style="margin-top:4px"><span class="chip ${r.estado}">${LABEL[r.estado]}</span></div>`:""}</div>
     ${extra.side||""}</div>${extra.below||""}</div>`};
   const all=[...st.mine,...(st.asRival||[])].sort((a,b)=>(a.fecha+p2(a.hora)).localeCompare(b.fecha+p2(b.hora)));
   const next=all.filter(r=>!played(r));
@@ -248,7 +251,7 @@ function renderLadder(){
   const head='<thead><tr><th>#</th><th>Nombre</th><th>Pts</th><th>PJ</th><th>PG</th><th>PP</th><th title="Diferencia de partidos">Dif P</th><th title="Diferencia de sets">Dif S</th></tr></thead>';
   const P=placed(),Q=st.ladder.filter(x=>x.clasificado===false);
   const recent=st.recent.slice(0,10).map(m=>{const jw=m.ganador_id===m.jugador_id;const w=jw?m.jugador:m.rival,l=jw?m.rival:m.jugador;
-    return `<div class="match"><span><b>${esc(w)}</b> ganó a ${esc(l)}<em>${nice(m.fecha)} · ${COURTS[m.cancha-1].name}</em></span><span class="score">${setsTxt(m.sets,!jw,m.retiro,jw)}</span>${st.isAdmin&&m.reserva_id?`<button class="del" data-delres="${esc(m.reserva_id)}">Quitar</button>`:""}</div>`}).join("");
+    return `<div class="match"><span><b>${esc(w)}</b> ganó a ${esc(l)}<em>${nice(m.fecha)} · ${courtName(m.cancha)}</em></span><span class="score">${setsTxt(m.sets,!jw,m.retiro,jw)}</span>${st.isAdmin&&m.reserva_id?`<button class="del" data-delres="${esc(m.reserva_id)}">Quitar</button>`:""}</div>`}).join("");
   el.innerHTML=`<div class="subhead">Escalerilla</div>
     <div class="card" style="padding:6px 8px">${P.length?`<table class="ladder">${head}<tbody>${P.map((x,i)=>row(x,i+1,true)).join("")}</tbody></table>`:'<p class="note" style="padding:10px">Todavía nadie completa sus 2 partidos de clasificación. El primero en hacerlo abre la escalerilla.</p>'}</div>
     ${P.length?'<p class="note"><span class="pos-key oro"></span>Copa Oro (1–8) · <span class="pos-key plata"></span>Copa Plata (9–16) · <span class="pos-key bronce"></span>Copa Bronce (17–24) · <span class="pos-key revancha"></span>Copa Revancha (25–32)</p>':""}
@@ -264,11 +267,11 @@ async function openResult(id,admin){
   const m=resultOf(id),owner=admin?((r.perfiles||{}).nombre||"Quien reservó"):"Tú";
   $("resOwnerName").textContent=owner;
   $("resBack").textContent=admin?"‹ Volver a resultados":"‹ Volver a mis reservas";
-  $("resInfo").innerHTML=`<b>${nice(r.fecha)}</b> · ${COURTS[r.cancha-1].name} · ${hh(r.hora)} – ${hh(r.fin)}`+(admin?`<div class="note" style="margin-top:6px">Reservó <b>${esc(owner)}</b>. Anota el marcador desde su lado.</div>`:`<div class="note" style="margin-top:6px">Todos contra todos: anota el partido contra el socio que jugaste.</div>`);
+  $("resInfo").innerHTML=`<b>${nice(r.fecha)}</b> · ${courtName(r.cancha)} · ${hh(r.hora)} – ${hh(r.fin)}`+(admin?`<div class="note" style="margin-top:6px">Reservó <b>${esc(owner)}</b>. Anota el marcador desde su lado.</div>`:`<div class="note" style="margin-top:6px">Todos contra todos: anota el partido contra el socio que jugaste.</div>`);
   $("resRivalLabel").firstChild.textContent=admin?`¿Contra quién jugó ${owner}?`:"¿Contra quién jugaste?";
   $("resRival").innerHTML=`<option value="">Elige un socio</option>`+st.socios.filter(s=>s.id!==r.user_id).map(s=>`<option value="${s.id}" ${(m?m.rival_id:r.rival_id)===s.id?"selected":""}>${esc(s.nombre)}</option>`).join("");
   if(st.resAsRival){
-    $("resInfo").innerHTML=`<b>${nice(r.fecha)}</b> · ${COURTS[r.cancha-1].name} · ${hh(r.hora)} – ${hh(r.fin)}<div class="note" style="margin-top:6px">Reservó <b>${esc(r.reservo)}</b>. Anota el marcador desde tu lado.</div>`;
+    $("resInfo").innerHTML=`<b>${nice(r.fecha)}</b> · ${courtName(r.cancha)} · ${hh(r.hora)} – ${hh(r.fin)}<div class="note" style="margin-top:6px">Reservó <b>${esc(r.reservo)}</b>. Anota el marcador desde tu lado.</div>`;
     $("resRivalLabel").firstChild.textContent="Rival";
     $("resRival").innerHTML=`<option value="${r.user_id}" selected>${esc(r.reservo)}</option>`;$("resRival").disabled=true;
   }
@@ -283,7 +286,7 @@ async function openFree(id){
   st.resFree=m;st.resTarget=null;st.resAdmin=true;st.resAsRival=false;$("resErr").hidden=true;
   $("resOwnerName").textContent=m.jugador;
   $("resBack").textContent="‹ Volver a resultados";
-  $("resInfo").innerHTML=`<b>${nice(m.fecha)}</b> · ${COURTS[m.cancha-1].name} · ${hh(m.hora)}<div class="note" style="margin-top:6px">Partido sin reserva. Anota el marcador desde el lado de <b>${esc(m.jugador)}</b>.</div>`;
+  $("resInfo").innerHTML=`<b>${nice(m.fecha)}</b> · ${courtName(m.cancha)} · ${hh(m.hora)}<div class="note" style="margin-top:6px">Partido sin reserva. Anota el marcador desde el lado de <b>${esc(m.jugador)}</b>.</div>`;
   $("resRivalLabel").firstChild.textContent="Rival";
   $("resRival").innerHTML=`<option value="${m.rival_id}" selected>${esc(m.rival)}</option>`;$("resRival").disabled=true;
   const sets=m.sets||[];st.retPre=m.retiro?((m.sets&&m.sets.length?"":"wo")+(m.retiro===m.jugador_id?"A":"B")):"";
@@ -346,7 +349,7 @@ function renderPlayer(){
     <div class="card pstats">${stat(x.pts??x.pg,"Pts")}${stat(x.pj,"PJ")}${stat(x.pg,"PG")}${stat(x.pp,"PP")}${stat(x.pj?sg(x.pg-x.pp):"-","Dif P")}${stat(x.pj?sg(x.dif):"-","Dif S")}</div>
     <div class="subhead">Partidos jugados</div>
     <div class="card" style="padding:4px 12px">${ms.length?ms.map(m=>{const yo=m.jugador_id===id,won=m.ganador_id===id,riv=yo?m.rival:m.jugador,rid=yo?m.rival_id:m.jugador_id;
-      return `<div class="match"><span style="display:flex;align-items:center;gap:8px">${avatar(rid,riv,32)}<span style="min-width:0">vs <b>${esc(riv)}</b><em>${nice(m.fecha)} · ${hh(m.hora)} · ${COURTS[m.cancha-1].name}</em></span></span>
+      return `<div class="match"><span style="display:flex;align-items:center;gap:8px">${avatar(rid,riv,32)}<span style="min-width:0">vs <b>${esc(riv)}</b><em>${nice(m.fecha)} · ${hh(m.hora)} · ${courtName(m.cancha)}</em></span></span>
         <span style="text-align:right"><span class="pill ${won?"w":"l"}">${won?"Ganó":"Perdió"}</span><em class="score" style="display:block;margin-top:3px">${setsTxt(m.sets,!yo,m.retiro,m.ganador_id===m.jugador_id)}</em></span></div>`}).join("")
       :'<p class="note" style="padding:8px 0">Todavía no tiene partidos anotados.</p>'}</div>`;
 }
@@ -389,7 +392,7 @@ function renderProfile(){
 }
 function admCard(r,mode){
   const p=r.perfiles||{};
-  return `<div class="card adm-item"><div class="row"><div><strong>${COURTS[r.cancha-1].name} · ${nice(r.fecha)}</strong><div>${hh(r.hora)} – ${hh(r.fin)}</div></div><span class="chip ${r.estado}">${LABEL[r.estado]}</span></div>
+  return `<div class="card adm-item"><div class="row"><div><strong>${courtName(r.cancha)} · ${nice(r.fecha)}</strong><div>${hh(r.hora)} – ${hh(r.fin)}</div></div><span class="chip ${r.estado}">${LABEL[r.estado]}</span></div>
   <div class="who">${esc(p.nombre||"Sin nombre")}${rivalTxt(r)?" vs "+esc(rivalTxt(r)):""} · ${tipoTxt(r)}${p.telefono?" · "+esc(p.telefono):""} · ${esc(r.id)}</div>
   ${r.estado!=="confirmada"?`<div class="who">${r.estado==="anulada"?"Anulada":"Liberada"} el ${fmtAt(r.cambio_estado)} · la cancha quedó libre</div>`:""}
   ${mode==="release"?`<div class="adm-actions"><button class="btn-no" data-admedit="${esc(r.id)}" style="background:var(--green-soft);color:var(--green)">Editar partido</button><button class="btn-no" data-rel="${esc(r.id)}">Liberar cancha</button></div>`:""}</div>`;
@@ -402,7 +405,7 @@ function progList(days){return st.adminRes.filter(r=>r.estado==="confirmada"&&da
   .sort((a,b)=>(a.fecha+p2(a.hora)+a.cancha).localeCompare(b.fecha+p2(b.hora)+b.cancha))}
 function progText(){const days=progDays(),list=progList(days);
   return "🎾 *Programación Club de Tenis Peralillo*\n"+days.map(k=>{const rs=list.filter(r=>r.fecha===k);if(!rs.length)return "";
-    return `\n*${progDay(k)}*\n`+rs.map(r=>`${hh(r.hora)} · ${COURTS[r.cancha-1].name} · ${(r.perfiles||{}).nombre||""} vs ${rivalTxt(r)||"por definir"}${r.escalerilla===true?" (escalerilla)":r.escalerilla===false?" (amistoso)":""}`).join("\n")}).join("")+"\n\n_App creada por Esteban León_"}
+    return `\n*${progDay(k)}*\n`+rs.map(r=>`${hh(r.hora)} · ${courtName(r.cancha)} · ${(r.perfiles||{}).nombre||""} vs ${rivalTxt(r)||"por definir"}${r.escalerilla===true?" (escalerilla)":r.escalerilla===false?" (amistoso)":""}`).join("\n")}).join("")+"\n\n_App creada por Esteban León_"}
 function renderAdmin(){
   document.querySelectorAll("#admTabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.a===st.adm));
   const anul=st.adminRes.filter(r=>r.fecha>=key(today)&&r.estado!=="confirmada").length;$("anulBadge").hidden=!anul;$("anulBadge").textContent=anul;
@@ -422,7 +425,7 @@ function renderAdmin(){
       const total=jFin().length*COURTS.length;
       return `<div class="card" style="padding:10px 12px"><div class="sec-title"><h4>${progDay(k)}</h4><span>${fer?esc(fer)+" · ":""}${rs.length} de ${total} ocupadas</span></div>
         ${rs.length?rs.map(r=>{const p=r.perfiles||{},rv=rivalTxt(r);
-          return `<div class="match"><span style="flex:0 0 auto;width:62px"><b>${hh(r.hora)}</b><em>a ${hh(r.fin)}</em></span><span style="flex:1;min-width:0;text-align:left"><b>${esc(p.nombre||"Sin nombre")} vs ${rv?esc(rv):'<i style="color:var(--muted)">por definir</i>'}</b><em>${COURTS[r.cancha-1].name} · ${tipoTxt(r)}</em></span></div>`}).join("")
+          return `<div class="match"><span style="flex:0 0 auto;width:62px"><b>${hh(r.hora)}</b><em>a ${hh(r.fin)}</em></span><span style="flex:1;min-width:0;text-align:left"><b>${esc(p.nombre||"Sin nombre")} vs ${rv?esc(rv):'<i style="color:var(--muted)">por definir</i>'}</b><em>${courtName(r.cancha)} · ${tipoTxt(r)}</em></span></div>`}).join("")
           :'<p class="note" style="padding:6px 0">Sin reservas.</p>'}</div>`}).join("");
     body.innerHTML=head+(st.adminRes.length||list.length?blocks:'<div class="card empty">Cargando…</div>')+
       (list.length?'<button class="btn-sm" id="progCopy" style="margin-top:0">Copiar programación para WhatsApp</button>':"")+
@@ -440,7 +443,7 @@ function renderAdmin(){
     const list=st.adminRes.filter(r=>r.estado==="confirmada"&&r.escalerilla!==false&&played(r)).sort((a,b)=>(b.fecha+p2(b.hora)).localeCompare(a.fecha+p2(a.hora)));
     const pend=list.filter(r=>!resultOf(r.id)).length;
     const free=st.sinRes.map(m=>{const done=!!m.ganador_id,jw=m.ganador_id===m.jugador_id;
-      return `<div class="card adm-item"><div class="row"><div><strong>${esc(m.jugador)} vs ${esc(m.rival)}</strong><div>${nice(m.fecha)} · ${hh(m.hora)} · ${COURTS[m.cancha-1].name}</div></div>${done?'<span class="pill w">Anotado</span>':'<span class="chip pendiente">Sin resultado</span>'}</div>
+      return `<div class="card adm-item"><div class="row"><div><strong>${esc(m.jugador)} vs ${esc(m.rival)}</strong><div>${nice(m.fecha)} · ${hh(m.hora)} · ${courtName(m.cancha)}</div></div>${done?'<span class="pill w">Anotado</span>':'<span class="chip pendiente">Sin resultado</span>'}</div>
         ${done?`<div class="result"><span><b>${esc(jw?m.jugador:m.rival)}</b> ganó a ${esc(jw?m.rival:m.jugador)}<br><span class="score">${setsTxt(m.sets,!jw,m.retiro,jw)}</span></span></div>`:""}
         <button class="btn-sm" data-free="${m.id}">${done?"Editar resultado":"Anotar resultado"}</button></div>`}).join("");
     body.innerHTML=`<div class="sec-title" style="margin-top:2px"><h4>Partidos sin reserva</h4></div>
@@ -450,7 +453,7 @@ function renderAdmin(){
       <p class="note">Partidos jugados en los últimos 45 días. Si los socios no anotan el resultado, puedes anotarlo tú. ${pend?`Faltan ${pend}.`:"No falta ninguno."}</p>`+
       (list.length?list.map(r=>{const m=resultOf(r.id),p=r.perfiles||{};
         const txt=m?`<div class="result"><span><b>${esc(m.ganador_id===m.jugador_id?m.jugador:m.rival)}</b> ganó a ${esc(m.ganador_id===m.jugador_id?m.rival:m.jugador)}<br><span class="score">${setsTxt(m.sets,m.ganador_id!==m.jugador_id,m.retiro,m.ganador_id===m.jugador_id)}</span></span><span class="pill w">Anotado</span></div>`:"";
-        return `<div class="card adm-item"><div class="row"><div><strong>${COURTS[r.cancha-1].name} · ${nice(r.fecha)}</strong><div>${hh(r.hora)} – ${hh(r.fin)} · reservó ${esc(p.nombre||"")}</div></div>${m?"":'<span class="chip pendiente">Sin resultado</span>'}</div>${txt}
+        return `<div class="card adm-item"><div class="row"><div><strong>${courtName(r.cancha)} · ${nice(r.fecha)}</strong><div>${hh(r.hora)} – ${hh(r.fin)} · reservó ${esc(p.nombre||"")}</div></div>${m?"":'<span class="chip pendiente">Sin resultado</span>'}</div>${txt}
         <button class="btn-sm" data-admres="${esc(r.id)}">${m?"Editar resultado":"Anotar resultado"}</button></div>`}).join("")
       :`<div class="card empty">No hay partidos jugados en los últimos 45 días.</div>`);
   }else if(st.adm==="fer"){
