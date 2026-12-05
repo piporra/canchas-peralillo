@@ -41,6 +41,8 @@ function aperturaAmistoso(k){const g=parse(k).getDay(),iso=g===0?7:g,d=ABRE_AMI(
 const ABRE_DIA=()=>st.club.abreFindeDia??4;      // 1=lunes … 5=viernes
 const ABRE_FER=()=>st.club.abreFeriadoDias??2;
 const LIM_DIA=()=>st.club.limiteDiario??1;
+// Límite de un día puntual (excepciones en config.limitePorFecha); si no hay, el límite general
+const LIM_FECHA=k=>(st.club.limitePorFecha&&st.club.limitePorFecha[k]!=null)?st.club.limitePorFecha[k]:LIM_DIA();
 const SOLO=()=>!!st.club.soloFinde;
 const DIA_NOMBRE=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
 const HORIZONTE=10;
@@ -595,7 +597,7 @@ $("cta").onclick=async()=>{
   if(isTaken(st.date,st.court,st.hour))return showErr("confirmErr","Ese horario se acaba de ocupar. Vuelve y elige otro.");
   const holder=st.isAdmin&&$("cfHolder")?$("cfHolder").value:"";
   const mf=mfRead("cf",true);if(mf.err)return showErr("confirmErr",mf.err);
-  if(!holder&&mf.e!==false&&LIM_DIA()&&myDayCount(st.date)>=LIM_DIA())return showErr("confirmErr",LIM_DIA()===1?"Ya tienes un partido ese día. Cada jugador puede jugar un partido por día.":`Ya tienes ${LIM_DIA()} partidos ese día, que es el máximo por jugador.`);
+  {const lim=LIM_FECHA(st.date);if(!holder&&mf.e!==false&&lim&&myDayCount(st.date)>=lim)return showErr("confirmErr",lim===1?"Ya tienes un partido de escalerilla ese día. Cada jugador puede jugar uno por día.":`Ya tienes ${lim} partidos de escalerilla ese día, que es el máximo por jugador.`)}
   {const ap=mf.e===false&&!(st.isAdmin&&$("cfHolder")&&$("cfHolder").value)?aperturaAmistoso(st.date):null;
    if(ap&&key(today)<ap)return showErr("confirmErr",`Los partidos amistosos del ${nice(st.date)} se reservan desde el ${DIA_NOMBRE[ABRE_AMI()%7]} ${nice(ap)}. Antes de eso solo se reservan partidos de escalerilla.`)}
   busy=true;$("cta").disabled=true;
