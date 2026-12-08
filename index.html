@@ -89,10 +89,12 @@
 
     <!-- NUEVA CONTRASEÑA -->
     <section class="view" id="v-recover" hidden>
+      <button class="back" id="recoverBack" type="button">‹ Volver a mi perfil</button>
       <h3>Nueva contraseña</h3>
       <div class="card">
         <form id="recoverForm" novalidate>
           <label for="r-pass">Nueva contraseña<input id="r-pass" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>
+          <label for="r-pass2">Repite la contraseña<input id="r-pass2" type="password" autocomplete="new-password" placeholder="Escríbela otra vez"></label>
           <p class="err" id="recoverErr" hidden></p>
           <button class="cta">Guardar contraseña</button>
         </form>
@@ -229,6 +231,7 @@
         <div><small style="color:var(--muted)">Cuota del club</small><div id="pCuota" style="font-weight:800"></div></div>
         <div><small style="color:var(--muted)">Correo</small><div id="pEmail" style="font-weight:800;overflow-wrap:anywhere"></div></div>
         <div style="display:flex;gap:8px;margin-top:4px"><button class="btn-line" id="editProfile">Editar datos</button><button class="btn-line" id="logout">Cerrar sesión</button></div>
+        <button class="btn-line" id="changePass" style="width:100%;margin-top:8px">🔒 Cambiar contraseña</button>
       </div>
       <a class="card" href="marcador.html" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit">
         <span style="flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/></svg></span>

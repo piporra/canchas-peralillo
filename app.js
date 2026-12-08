@@ -639,10 +639,16 @@ $("forgot").onclick=async()=>{const email=$("a-email").value.trim();
   const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
   if(error)return showErr("authErr",errMsg(error));
   $("authOk").textContent="Te enviamos un correo con un enlace para crear una nueva contraseña.";$("authOk").hidden=false};
+function abrirCambioClave(desdePerfil){$("r-pass").value="";$("r-pass2").value="";$("recoverErr").hidden=true;
+  $("recoverBack").hidden=!desdePerfil;go("recover")}
+$("changePass").onclick=()=>abrirCambioClave(true);
+$("recoverBack").onclick=()=>go("profile");
 $("recoverForm").onsubmit=async e=>{e.preventDefault();const password=$("r-pass").value;
   if(password.length<6)return showErr("recoverErr","La contraseña debe tener al menos 6 caracteres.");
-  const {error}=await sb.auth.updateUser({password});if(error)return showErr("recoverErr",errMsg(error));
-  toast("Contraseña actualizada");go("book")};
+  if(password!==$("r-pass2").value)return showErr("recoverErr","Las contraseñas no coinciden.");
+  const btn=e.submitter||$("recoverForm").querySelector("button.cta");btn.disabled=true;
+  const {error}=await sb.auth.updateUser({password});btn.disabled=false;if(error)return showErr("recoverErr",/different|same/i.test(error.message)?"La nueva contraseña debe ser distinta a la actual.":errMsg(error));
+  toast("Contraseña actualizada");go(st.uid?"profile":"book")};
 $("setupForm").onsubmit=async e=>{e.preventDefault();
   const nombre=$("s-name").value.trim(),telefono=$("s-phone").value.trim(),socio=true;
   if(nombre.length<2)return showErr("setupErr","Escribe tu nombre y apellido.");
@@ -734,7 +740,7 @@ avisoMostrar();
   {const f=firstBookable();if(f&&!bookable(st.date)){st.date=f.k;st.offset=Math.floor(f.i/5)*5}}
   sb.auth.onAuthStateChange((event,session)=>{
     setTimeout(async()=>{
-      if(event==="PASSWORD_RECOVERY"){go("recover");return}
+      if(event==="PASSWORD_RECOVERY"){abrirCambioClave(false);return}
       if(event==="SIGNED_IN"&&st.pendingProfile&&session){
         const p={id:session.user.id,...st.pendingProfile};st.pendingProfile=null;
         await sb.from("perfiles").upsert(p);
