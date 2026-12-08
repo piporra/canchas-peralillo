@@ -282,3 +282,21 @@ nav.bottom button{white-space:nowrap;overflow:hidden;text-overflow:clip}
 .aviso-temas li:before{content:"→";position:absolute;left:0;color:#ff8a4a}
 .aviso-pie{margin:12px 0 0;font-size:13.5px;font-weight:700;opacity:.95}
 .aviso-ok{margin-top:14px;width:100%;border:0;border-radius:999px;padding:13px;font-weight:900;font-size:15.5px;background:#ff5000;color:#fff;cursor:pointer}
+.aviso-ausp{margin-top:14px}
+.aviso-ausp span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;opacity:.85;margin-bottom:8px}
+.aviso-ausp div{display:flex;justify-content:center;gap:14px}
+.aviso-ausp img{width:72px;height:72px;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+/* aviso compacto para que quepa entero en el celular */
+.aviso-card{padding:18px 16px 16px}
+.aviso-logo{width:56px;height:56px}
+.aviso-kick{margin-top:6px}
+.aviso h2{font-size:38px}
+.aviso-fecha{margin-top:10px;padding:8px 20px 10px;min-width:200px}
+.af-dia{font-size:17px}.af-num{font-size:50px}.af-mes{font-size:19px}.af-hora{font-size:20px;margin-top:6px}
+.aviso-temas{margin-top:12px;padding:9px 12px}
+.aviso-temas b{margin-bottom:3px}
+.aviso-temas li{padding:1.5px 0 1.5px 16px;font-size:11.5px}
+.aviso-pie{margin-top:8px;font-size:12.5px}
+.aviso-ausp{margin-top:10px}.aviso-ausp span{margin-bottom:6px}
+.aviso-ausp img{width:56px;height:56px}
+.aviso-ok{margin-top:12px;padding:12px}
