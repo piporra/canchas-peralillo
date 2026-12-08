@@ -713,15 +713,17 @@ async function saveClub(patch,msg){
   st.club={...st.club,...data[0].datos};toast(msg);renderAll();if(st.view==="admin")renderAdmin();return true}
 
 /* ---------- aviso al abrir la app ---------- */
-// Se muestra al abrir la app hasta la fecha "hasta". Al cerrarlo no vuelve a aparecer ese día en ese teléfono.
+// Aparece cada vez que se abre la app (y al volver a ella tras 5 minutos fuera) hasta la fecha "hasta".
 const AVISO={id:"reunion-2026-12-13",hasta:new Date("2026-12-13T11:00:00-03:00")};
-function avisoMostrar(){const el=$("aviso");if(!el||Date.now()>AVISO.hasta.getTime())return;
-  let visto="";try{visto=localStorage.getItem("aviso:"+AVISO.id)||""}catch(_){}
-  if(visto===key(new Date()))return;el.hidden=false}
-function avisoCerrar(){const el=$("aviso");if(el)el.hidden=true;try{localStorage.setItem("aviso:"+AVISO.id,key(new Date()))}catch(_){}}
+let avisoFuera=0;
+function avisoMostrar(){const el=$("aviso");if(!el||Date.now()>AVISO.hasta.getTime())return;el.hidden=false}
+function avisoCerrar(){const el=$("aviso");if(el)el.hidden=true}
 $("avisoX").onclick=avisoCerrar;$("avisoOk").onclick=avisoCerrar;
 $("aviso").addEventListener("click",e=>{if(e.target.id==="aviso")avisoCerrar()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("aviso").hidden)avisoCerrar()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")avisoFuera=Date.now();
+  else if(avisoFuera&&Date.now()-avisoFuera>5*60*1000)avisoMostrar()});
+window.addEventListener("pageshow",e=>{if(e.persisted)avisoMostrar()});
 avisoMostrar();
 
 /* ---------- inicio ---------- */
