@@ -445,20 +445,23 @@ function renderAdmin(){
   }else if(st.adm==="res"){
     const list=st.adminRes.filter(r=>r.estado==="confirmada"&&r.escalerilla!==false&&played(r)).sort((a,b)=>(b.fecha+p2(b.hora)).localeCompare(a.fecha+p2(a.hora)));
     const pend=list.filter(r=>!resultOf(r.id)).length;
-    const free=st.sinRes.map(m=>{const done=!!m.ganador_id,jw=m.ganador_id===m.jugador_id;
+    const free=[...st.sinRes].sort((x,y)=>(!!x.ganador_id)-(!!y.ganador_id)).map(m=>{const done=!!m.ganador_id,jw=m.ganador_id===m.jugador_id;
       return `<div class="card adm-item"><div class="row"><div><strong>${esc(m.jugador)} vs ${esc(m.rival)}</strong><div>${nice(m.fecha)} · ${hh(m.hora)} · ${courtName(m.cancha)}</div></div>${done?'<span class="pill w">Anotado</span>':'<span class="chip pendiente">Sin resultado</span>'}</div>
         ${done?`<div class="result"><span><b>${esc(jw?m.jugador:m.rival)}</b> ganó a ${esc(jw?m.rival:m.jugador)}<br><span class="score">${setsTxt(m.sets,!jw,m.retiro,jw)}</span></span></div>`:""}
         <button class="btn-sm" data-free="${m.id}">${done?"Editar resultado":"Anotar resultado"}</button></div>`}).join("");
-    body.innerHTML=`<div class="sec-title" style="margin-top:2px"><h4>Partidos sin reserva</h4></div>
-      <button class="btn-sm" id="newMatch" style="margin-top:0">+ Partido sin reserva</button>
-      ${free||'<p class="note">Registra aquí partidos que se jugaron sin reservar por la app. Eliges los jugadores, el día y la hora, y anotas el resultado cuando terminen.</p>'}
-      <div class="sec-title" style="margin-top:8px"><h4>Partidos con reserva</h4></div>
-      <p class="note">Partidos jugados en los últimos 45 días. Si los socios no anotan el resultado, puedes anotarlo tú. ${pend?`Faltan ${pend}.`:"No falta ninguno."}</p>`+
+    const freePend=st.sinRes.filter(m=>!m.ganador_id).length,sub=st.resTab||"con";
+    const subTabs=`<div class="tabs-adm" style="margin:2px 0 10px">
+      <button data-restab="con" aria-pressed="${sub==="con"}">Con reserva${pend?` · ${pend} pendientes`:""}</button>
+      <button data-restab="sin" aria-pressed="${sub==="sin"}">Sin reserva (${st.sinRes.length})${freePend?` · ${freePend} pendientes`:""}</button></div>`;
+    body.innerHTML=subTabs+(sub==="sin"
+      ?`<button class="btn-sm" id="newMatch" style="margin-top:0">+ Partido sin reserva</button>
+      ${free||'<p class="note">Registra aquí partidos que se jugaron sin reservar por la app. Eliges los jugadores, el día y la hora, y anotas el resultado cuando terminen.</p>'}`
+      :`<p class="note">Partidos jugados en los últimos 45 días. Si los socios no anotan el resultado, puedes anotarlo tú. ${pend?`Faltan ${pend}.`:"No falta ninguno."}</p>`+
       (list.length?list.map(r=>{const m=resultOf(r.id),p=r.perfiles||{};
         const txt=m?`<div class="result"><span><b>${esc(m.ganador_id===m.jugador_id?m.jugador:m.rival)}</b> ganó a ${esc(m.ganador_id===m.jugador_id?m.rival:m.jugador)}<br><span class="score">${setsTxt(m.sets,m.ganador_id!==m.jugador_id,m.retiro,m.ganador_id===m.jugador_id)}</span></span><span class="pill w">Anotado</span></div>`:"";
         return `<div class="card adm-item"><div class="row"><div><strong>${courtName(r.cancha)} · ${nice(r.fecha)}</strong><div>${hh(r.hora)} – ${hh(r.fin)} · reservó ${esc(p.nombre||"")}</div></div>${m?"":'<span class="chip pendiente">Sin resultado</span>'}</div>${txt}
         <button class="btn-sm" data-admres="${esc(r.id)}">${m?"Editar resultado":"Anotar resultado"}</button></div>`}).join("")
-      :`<div class="card empty">No hay partidos jugados en los últimos 45 días.</div>`);
+      :`<div class="card empty">No hay partidos jugados en los últimos 45 días.</div>`));
   }else if(st.adm==="fer"){
     const fer=[...(st.club.feriados||[])].sort((a,b)=>a.fecha.localeCompare(b.fecha)).filter(f=>f.fecha>=now);
     body.innerHTML=`<div class="card"><div class="sec-title"><h4>Feriados</h4><span>Horario de fin de semana</span></div>
@@ -683,6 +686,7 @@ $("admBody").addEventListener("click",async e=>{
   const cm=t.closest("[data-cmes]");if(cm){const d=parse(st.cuotaMes||mesActual());d.setMonth(d.getMonth()+Number(cm.dataset.cmes));st.cuotaMes=key(d).slice(0,8)+"01";st.cuotas=[];renderAdmin();await loadCuotas();return renderAdmin()}
   const py=t.closest("[data-pay]");if(py){py.disabled=true;const {error}=await sb.rpc("marcar_cuota",{p_perfil:py.dataset.pay,p_mes:st.cuotaMes||mesActual(),p_pagado:py.dataset.v==="1"});
     if(error){py.disabled=false;return toast(errMsg(error))}toast(py.dataset.v==="1"?"Pago registrado":"Pago quitado");await Promise.all([loadCuotas(),loadLadder()]);return renderAdmin()}
+  const rt=t.closest("[data-restab]");if(rt){st.resTab=rt.dataset.restab;renderAdmin();return}
   if(t.closest("#newMatch"))return openNewMatch();
   const ae=t.closest("[data-admedit]");if(ae)return openEdit(ae.dataset.admedit,true);
   const fr=t.closest("[data-free]");if(fr)return openFree(fr.dataset.free);
